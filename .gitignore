@@ -1,0 +1,28 @@
+# Maven & Java
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# JVM Diagnostics & Profiling Outputs
+*.hprof
+*.jfr
+hs_err_pid*.log
+replay_pid*.log
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini

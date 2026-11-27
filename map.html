@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java P7 外科手术式知识图谱</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #11182d;
+      --panel-2: #161f38;
+      --border: #24304f;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --blue: #38bdf8;
+      --rose: #fb7185;
+      --slate: #475569;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 20% 0%, #131c36 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      backdrop-filter: blur(12px);
+      background: rgba(11, 16, 32, 0.88);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.3px; display: flex; align-items: center; gap: 10px; }
+    .brand .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,.14); color: var(--blue); border: 1px solid rgba(56,189,248,.3); }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .stats { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .progress-wrap { display: flex; align-items: center; gap: 10px; }
+    .progress-bar { width: 160px; height: 8px; border-radius: 999px; background: #1e293b; overflow: hidden; border: 1px solid var(--border); }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #10b981); width: 0%; transition: width .35s ease; }
+    .progress-text { font-size: 13px; font-weight: 600; color: #f8fafc; font-variant-numeric: tabular-nums; }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; transition: all .15s;
+    }
+    .btn:hover { border-color: var(--blue); color: #fff; }
+    .btn.active { background: rgba(56,189,248,.18); border-color: var(--blue); color: var(--blue); font-weight: 600; }
+    .search {
+      background: var(--panel); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 11px; border-radius: 8px; font-size: 12px; width: 170px; outline: none;
+    }
+    .search:focus { border-color: var(--blue); }
+
+    .layout { display: grid; grid-template-columns: 1fr 390px; min-height: calc(100vh - 67px); }
+    @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } aside { position: fixed; right: 0; top: 67px; bottom: 0; z-index: 40; transform: translateX(100%); transition: transform .2s; } aside.open { transform: translateX(0); } }
+
+    .canvas-wrap { position: relative; padding: 24px 28px 60px; overflow: auto; }
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; font-size: 12px; color: var(--muted); align-items: center; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .dot.mastered { background: var(--green); box-shadow: 0 0 8px rgba(16,185,129,.7); }
+    .dot.in_progress { background: var(--amber); box-shadow: 0 0 8px rgba(245,158,11,.7); }
+    .dot.ready { background: var(--blue); }
+    .dot.todo { background: var(--slate); }
+    .dot.locked { background: #334155; border: 1px dashed #64748b; }
+
+    .graph-stage { position: relative; min-width: 820px; }
+    svg.edges-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
+    .domains-list { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 22px; }
+
+    .domain-row {
+      background: rgba(17, 24, 45, 0.62);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px 16px;
+      transition: opacity .2s;
+    }
+    .domain-row.dlc-row { border-style: dashed; background: rgba(15, 23, 42, 0.45); }
+    .domain-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; gap: 12px; }
+    .domain-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+    .domain-badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; color: #0b1020; }
+    .domain-sub { font-size: 12px; color: var(--muted); font-weight: 400; }
+    .domain-stat { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .nodes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px; }
+
+    .node-card {
+      position: relative;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: transform .15s, border-color .15s, box-shadow .15s, opacity .18s;
+      user-select: none;
+    }
+    .node-card:hover { transform: translateY(-2px); border-color: #60a5fa; }
+    .node-card.selected { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56,189,248,.35), 0 8px 24px rgba(0,0,0,.4); }
+    .node-card.dimmed { opacity: 0.22; }
+    .node-card.related { opacity: 1; border-color: #93c5fd; }
+
+    .node-card.status-mastered {
+      background: linear-gradient(145deg, rgba(16,185,129,.18), rgba(17,24,45,.95));
+      border-color: rgba(16,185,129,.65);
+    }
+    .node-card.status-in_progress {
+      background: linear-gradient(145deg, rgba(245,158,11,.16), rgba(17,24,45,.95));
+      border-color: rgba(245,158,11,.7);
+    }
+    .node-card.status-ready { border-color: rgba(56,189,248,.48); }
+    .node-card.status-locked { opacity: .6; border-style: dashed; }
+
+    .node-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .node-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 6px; }
+    .node-level { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: rgba(148,163,184,.12); color: var(--muted); border: 1px solid rgba(148,163,184,.2); }
+    .node-title { font-size: 13px; font-weight: 600; line-height: 1.38; color: #f1f5f9; }
+    .node-essence { font-size: 11px; color: #6ee7b7; margin-top: 6px; line-height: 1.4; border-top: 1px solid rgba(16,185,129,.22); padding-top: 5px; }
+
+    aside {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 20px;
+      display: flex; flex-direction: column; gap: 14px;
+      overflow-y: auto;
+      max-height: calc(100vh - 67px);
+      position: sticky; top: 67px;
+    }
+    .detail-empty { color: var(--muted); font-size: 13px; line-height: 1.7; padding: 16px 4px; }
+    .detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .detail-id { font-family: ui-monospace, Consolas, monospace; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: rgba(56,189,248,.16); color: var(--blue); }
+    .detail-title { font-size: 17px; font-weight: 700; margin-top: 6px; line-height: 1.35; }
+    .status-pill { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+    .pill-mastered { background: rgba(16,185,129,.18); color: #34d399; border: 1px solid rgba(16,185,129,.45); }
+    .pill-in_progress { background: rgba(245,158,11,.18); color: #fbbf24; border: 1px solid rgba(245,158,11,.45); }
+    .pill-ready { background: rgba(56,189,248,.16); color: #38bdf8; border: 1px solid rgba(56,189,248,.4); }
+    .pill-todo { background: rgba(100,116,139,.18); color: #cbd5e1; border: 1px solid rgba(100,116,139,.4); }
+    .pill-locked { background: rgba(51,65,85,.35); color: #94a3b8; border: 1px dashed #64748b; }
+
+    .card-sec { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; }
+    .card-sec h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .card-sec p { font-size: 13px; line-height: 1.6; color: #e2e8f0; }
+    .essence-box { background: rgba(16,185,129,.1); border-color: rgba(16,185,129,.45); }
+    .essence-box p { color: #a7f3d0; font-weight: 500; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-size: 11px; padding: 3px 8px; border-radius: 6px; cursor: pointer;
+      background: rgba(148,163,184,.12); border: 1px solid var(--border); color: var(--text);
+    }
+    .chip:hover { border-color: var(--blue); color: var(--blue); }
+    .chip.cross { background: rgba(251,113,133,.12); border-color: rgba(251,113,133,.35); color: #fda4af; }
+
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border: none; color: #fff; font-weight: 600; padding: 9px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-secondary { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); font-weight: 600; padding: 9px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; }
+    .btn-secondary:hover { border-color: var(--blue); }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #0f172a; color: #34d399; border: 1px solid rgba(16,185,129,.5);
+      padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all .2s; z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    code.path { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: #7dd3fc; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Java P7 外科手术式知识图谱 <span class="tag">DAG · 34 Core + 5 DLC</span></h1>
+      <p id="metaStack">加载中...</p>
+    </div>
+    <div class="stats">
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <span class="progress-text" id="progressText">0 / 34 (0%)</span>
+      </div>
+      <div class="controls">
+        <input class="search" id="searchInput" type="text" placeholder="搜索节点 / 关键词..." />
+        <button class="btn active" id="toggleCrossBtn">跨层因果线: 开</button>
+        <button class="btn" id="toggleDepsBtn">所有依赖线: 关</button>
+        <button class="btn" id="filterReadyBtn">仅看可开课</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main class="canvas-wrap">
+      <div class="legend">
+        <span class="legend-item"><i class="dot mastered"></i>已掌控 (Mastered)</span>
+        <span class="legend-item"><i class="dot in_progress"></i>实验中 (In Progress)</span>
+        <span class="legend-item"><i class="dot ready"></i>依赖就绪 (Ready)</span>
+        <span class="legend-item"><i class="dot todo"></i>待探索 (Todo)</span>
+        <span class="legend-item"><i class="dot locked"></i>DLC 扩展包</span>
+        <span style="margin-left:auto;color:#64748b;">点击任意节点高亮上下游因果网络 · 再次点击空白处取消</span>
+      </div>
+      <div class="graph-stage" id="graphStage">
+        <svg class="edges-layer" id="edgesSvg"></svg>
+        <div class="domains-list" id="domainsList"></div>
+      </div>
+    </main>
+
+    <aside id="detailPanel">
+      <div class="detail-empty">
+        <strong style="color:#f8fafc;font-size:15px;">点击左侧任意节点查看因果档案</strong><br /><br />
+        • <b>宏观视野</b>：6 大域由计算内存墙 → IO 状态墙 → 网络共识墙自上而下构建。<br />
+        • <b>跨层任督二脉</b>：粉红虚线展示底层机制如何向上决定架构边界。<br />
+        • <b>零摩擦开课</b>：选中节点后点击「复制开课指令」，粘贴进新会话即可冷启动。
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast">已复制</div>
+
+  <script src="./graph.data.js"></script>
+  <script>
+    (async function () {
+      let data = window.LEARN_GRAPH;
+      if (!data) {
+        try {
+          const res = await fetch("./graph.json");
+          data = await res.json();
+        } catch (e) {
+          document.getElementById("domainsList").innerHTML =
+            '<div style="color:#fb7185;padding:24px;">未能加载图谱数据。请先运行 <code>pwsh -File .\\scripts\\sync-map.ps1</code>。</div>';
+          return;
+        }
+      }
+
+      const nodeMap = new Map(data.nodes.map(n => [n.id, n]));
+      const domainMap = new Map(data.domains.map(d => [d.id, d]));
+
+      let selectedId = null;
+      let showCross = true;
+      let showAllDeps = false;
+      let onlyReady = false;
+      let keyword = "";
+
+      function effectiveStatus(node) {
+        if (node.status === "mastered" || node.status === "in_progress" || node.status === "locked") {
+          return node.status;
+        }
+        const depsDone = (node.deps || []).every(d => nodeMap.get(d)?.status === "mastered");
+        return depsDone ? "ready" : "todo";
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 1800);
+      }
+
+      function copyText(text, label) {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(text).then(() => showToast(label + "：" + text));
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          showToast(label + "：" + text);
+        }
+      }
+
+      function updateHeader() {
+        document.getElementById("metaStack").textContent = data.meta.stack + " · 更新于 " + data.meta.updatedAt;
+        const coreNodes = data.nodes.filter(n => !domainMap.get(n.domain)?.isDlc);
+        const mastered = coreNodes.filter(n => n.status === "mastered").length;
+        const pct = coreNodes.length ? Math.round((mastered / coreNodes.length) * 100) : 0;
+        document.getElementById("progressFill").style.width = pct + "%";
+        document.getElementById("progressText").textContent = `${mastered} / ${coreNodes.length} (${pct}%)`;
+      }
+
+      function getRelatedSet(id) {
+        const set = new Set([id]);
+        const n = nodeMap.get(id);
+        if (!n) return set;
+        (n.deps || []).forEach(d => set.add(d));
+        data.nodes.forEach(other => {
+          if ((other.deps || []).includes(id)) set.add(other.id);
+        });
+        (data.crossEdges || []).forEach(e => {
+          if (e.from === id) set.add(e.to);
+          if (e.to === id) set.add(e.from);
+        });
+        return set;
+      }
+
+      function renderGraph() {
+        const listEl = document.getElementById("domainsList");
+        listEl.innerHTML = "";
+        const kw = keyword.trim().toLowerCase();
+        const related = selectedId ? getRelatedSet(selectedId) : null;
+
+        data.domains.forEach(dom => {
+          const domNodes = data.nodes.filter(n => n.domain === dom.id);
+          const visibleNodes = domNodes.filter(n => {
+            const st = effectiveStatus(n);
+            if (onlyReady && st !== "ready" && st !== "in_progress") return false;
+            if (kw) {
+              const hay = `${n.id} ${n.title} ${n.why} ${n.core} ${n.tradeoff} ${n.labAnchor}`.toLowerCase();
+              if (!hay.includes(kw)) return false;
+            }
+            return true;
+          });
+          if (visibleNodes.length === 0) return;
+
+          const row = document.createElement("section");
+          row.className = "domain-row" + (dom.isDlc ? " dlc-row" : "");
+
+          const masteredCount = domNodes.filter(n => n.status === "mastered").length;
+          row.innerHTML = `
+            <div class="domain-header">
+              <div class="domain-title">
+                <span class="domain-badge" style="background:${dom.color}">${dom.code}</span>
+                <span>${dom.name}</span>
+                <span class="domain-sub">— ${dom.subtitle}</span>
+              </div>
+              <div class="domain-stat">${dom.isDlc ? domNodes.length + " 扩展包" : masteredCount + " / " + domNodes.length + " 已点亮"}</div>
+            </div>
+            <div class="nodes-grid"></div>
+          `;
+          const grid = row.querySelector(".nodes-grid");
+
+          visibleNodes.forEach(n => {
+            const st = effectiveStatus(n);
+            const card = document.createElement("div");
+            card.className = `node-card status-${st}`;
+            card.dataset.id = n.id;
+            if (selectedId === n.id) card.classList.add("selected");
+            else if (related) card.classList.add(related.has(n.id) ? "related" : "dimmed");
+
+            card.innerHTML = `
+              <div class="node-top">
+                <span class="node-id"><i class="dot ${st}"></i>${n.id}</span>
+                <span class="node-level">${n.level}</span>
+              </div>
+              <div class="node-title">${n.title}</div>
+              ${n.essence ? `<div class="node-essence">「${n.essence}」</div>` : ""}
+            `;
+            card.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              selectNode(n.id);
+            });
+            grid.appendChild(card);
+          });
+
+          listEl.appendChild(row);
+        });
+
+        requestAnimationFrame(drawEdges);
+      }
+
+      function drawEdges() {
+        const svg = document.getElementById("edgesSvg");
+        const stage = document.getElementById("graphStage");
+        const stageRect = stage.getBoundingClientRect();
+        svg.setAttribute("width", stage.scrollWidth);
+        svg.setAttribute("height", stage.scrollHeight);
+
+        const defs = `
+          <defs>
+            <marker id="arr-dep" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+            </marker>
+            <marker id="arr-cross" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+            </marker>
+          </defs>
+        `;
+        let paths = "";
+
+        function getAnchor(id) {
+          const el = stage.querySelector(`.node-card[data-id="${id}"]`);
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return {
+            cx: r.left - stageRect.left + r.width / 2,
+            top: r.top - stageRect.top,
+            bottom: r.bottom - stageRect.top,
+            cy: r.top - stageRect.top + r.height / 2
+          };
+        }
+
+        function curve(a, b, stroke, dash, opacity, width, marker) {
+          const x1 = a.cx, y1 = a.bottom;
+          const x2 = b.cx, y2 = b.top;
+          const dy = Math.max(32, Math.abs(y2 - y1) * 0.42);
+          const d = Math.abs(a.cy - b.cy) < 25
+            ? `M ${x1} ${a.cy} Q ${(x1 + x2) / 2} ${a.cy - 26} ${x2} ${b.cy}`
+            : `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
+          return `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-opacity="${opacity}" ${dash ? `stroke-dasharray="${dash}"` : ""} marker-end="url(#${marker})" />`;
+        }
+
+        // Standard DAG dependency edges
+        data.nodes.forEach(n => {
+          (n.deps || []).forEach(depId => {
+            const isSel = selectedId && (selectedId === n.id || selectedId === depId);
+            if (!showAllDeps && !isSel) return;
+            const a = getAnchor(depId), b = getAnchor(n.id);
+            if (!a || !b) return;
+            paths += curve(a, b, "#38bdf8", "", isSel ? 0.9 : 0.22, isSel ? 2.2 : 1.2, "arr-dep");
+          });
+        });
+
+        // Cross-domain causal bridges
+        if (showCross) {
+          (data.crossEdges || []).forEach(e => {
+            const isSel = selectedId && (selectedId === e.from || selectedId === e.to);
+            if (selectedId && !isSel) return;
+            const a = getAnchor(e.from), b = getAnchor(e.to);
+            if (!a || !b) return;
+            paths += curve(a, b, "#fb7185", "5 4", isSel ? 0.95 : 0.34, isSel ? 2.4 : 1.4, "arr-cross");
+          });
+        }
+
+        svg.innerHTML = defs + paths;
+      }
+
+      function renderDetail(id) {
+        const panel = document.getElementById("detailPanel");
+        const n = nodeMap.get(id);
+        if (!n) return;
+        const st = effectiveStatus(n);
+        const stLabels = {
+          mastered: ["已掌控", "pill-mastered"],
+          in_progress: ["实验中", "pill-in_progress"],
+          ready: ["依赖就绪 · 可开课", "pill-ready"],
+          todo: ["待探索", "pill-todo"],
+          locked: ["DLC 扩展包", "pill-locked"]
+        };
+        const [stText, stCls] = stLabels[st];
+
+        const downstream = data.nodes.filter(x => (x.deps || []).includes(n.id));
+        const crosses = (data.crossEdges || []).filter(e => e.from === n.id || e.to === n.id);
+
+        panel.innerHTML = `
+          <div class="detail-head">
+            <div>
+              <span class="detail-id">${n.id} · ${domainMap.get(n.domain)?.name || ""}</span>
+              <div class="detail-title">${n.title}</div>
+            </div>
+            <span class="status-pill ${stCls}">${stText}</span>
+          </div>
+
+          ${n.essence ? `
+          <div class="card-sec essence-box">
+            <h3>我的一句话本质 <span>${n.masteredAt || ""}</span></h3>
+            <p>${n.essence}</p>
+          </div>` : ""}
+
+          <div class="actions">
+            <button class="btn-primary" id="copyStartBtn">复制开课指令</button>
+            <button class="btn-secondary" id="copyDefenseBtn">复制 P8 答辩指令</button>
+          </div>
+
+          <div class="card-sec">
+            <h3>历史痛点 · Why</h3>
+            <p>${n.why}</p>
+          </div>
+          <div class="card-sec">
+            <h3>核心机制 · How</h3>
+            <p>${n.core}</p>
+          </div>
+          <div class="card-sec">
+            <h3>代价与失效边界 · Trade-off</h3>
+            <p>${n.tradeoff}</p>
+          </div>
+          <div class="card-sec">
+            <h3>外科手术实验锚点 · Lab</h3>
+            <p>${n.labAnchor}</p>
+            ${n.labPath ? `<div style="margin-top:6px;"><code class="path">${n.labPath}</code></div>` : ""}
+          </div>
+
+          <div class="card-sec">
+            <h3>因果网络 · 上游依赖 (${(n.deps || []).length}) / 解锁下游 (${downstream.length})</h3>
+            <div class="chips" style="margin-bottom:${crosses.length ? "8px" : "0"};">
+              ${(n.deps || []).map(d => `<span class="chip" data-jump="${d}">← ${d} ${nodeMap.get(d)?.title || ""}</span>`).join("")}
+              ${downstream.map(d => `<span class="chip" data-jump="${d.id}">→ ${d.id} ${d.title}</span>`).join("")}
+              ${!(n.deps || []).length && !downstream.length ? '<span style="font-size:12px;color:#64748b;">独立起点节点</span>' : ""}
+            </div>
+            ${crosses.length ? `
+              <div class="chips">
+                ${crosses.map(c => {
+                  const target = c.from === n.id ? c.to : c.from;
+                  return `<span class="chip cross" data-jump="${target}">⚡ ${c.from}→${c.to}：${c.label}</span>`;
+                }).join("")}
+              </div>` : ""}
+          </div>
+        `;
+
+        panel.querySelector("#copyStartBtn").addEventListener("click", () => copyText(`开始 ${n.id}`, "已复制开课指令"));
+        panel.querySelector("#copyDefenseBtn").addEventListener("click", () => copyText(`P8答辩 ${n.id}`, "已复制答辩指令"));
+        panel.querySelectorAll("[data-jump]").forEach(el => {
+          el.addEventListener("click", () => selectNode(el.dataset.jump));
+        });
+      }
+
+      function selectNode(id) {
+        selectedId = id;
+        renderGraph();
+        renderDetail(id);
+      }
+
+      document.getElementById("graphStage").addEventListener("click", () => {
+        if (selectedId) {
+          selectedId = null;
+          renderGraph();
+        }
+      });
+
+      document.getElementById("toggleCrossBtn").addEventListener("click", function () {
+        showCross = !showCross;
+        this.classList.toggle("active", showCross);
+        this.textContent = "跨层因果线: " + (showCross ? "开" : "关");
+        drawEdges();
+      });
+      document.getElementById("toggleDepsBtn").addEventListener("click", function () {
+        showAllDeps = !showAllDeps;
+        this.classList.toggle("active", showAllDeps);
+        this.textContent = "所有依赖线: " + (showAllDeps ? "开" : "关");
+        drawEdges();
+      });
+      document.getElementById("filterReadyBtn").addEventListener("click", function () {
+        onlyReady = !onlyReady;
+        this.classList.toggle("active", onlyReady);
+        renderGraph();
+      });
+      document.getElementById("searchInput").addEventListener("input", function () {
+        keyword = this.value;
+        renderGraph();
+      });
+      window.addEventListener("resize", () => requestAnimationFrame(drawEdges));
+
+      updateHeader();
+      renderGraph();
+    })();
+  </script>
+</body>
+</html>
