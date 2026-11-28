@@ -564,3 +564,4 @@ F:\ai\learn-mode\
 3. **拆小单元螺旋参与 + 两层贯通**：大节点拆为 2~4 个最小原子单元，**逐单元推进**（讲透因果并确认 → 独立 Demo 参与运行/断点/1~3 行微手术）；节点末做**节点内贯通**，阶段末做**跨节点综合串联**；`P8答辩` 同步调整为贴合 `L1~L4` 水位的同行白板复盘。
 4. **废除“30~60 行压缩代码”，全面适配 IntelliJ IDEA**：改为**一单元一独立可读类**，严格放在 `labs/src/main/java/com/learn/<节点>/` 标准 Maven 目录下，自带 `main()`、正常换行与空行、清晰中文注释（含断点建议与 `// TODO [手术区]`），保持全模块 `mvn compile` 始终绿灯且 UTF-8 无乱码。
 5. **显式 Gemini 模型选型与上下文隔离**：在 `AGENTS.md` 固化具体 Gemini 型号（`Gemini 4 Hydrogen / Carbon / Neon / Flash`）与思考挡位，新增 Subagent 禁用 `flash`/`flash_lite` 降级红线；同时移除已并入 `graph.json` 的旧大纲目录 `docs/references/arcs/`，仅保留 `design-decisions-qa.*.md` 作为设计档案并禁止日常学习主动读取。
+6. **Obsidian 双笔记沉淀机制**：新增 `notes/` 知识库与 `scripts/export-chat.ps1`，在 `commit-node` 结算时同时产出结构化精炼复习笔记（`<ID>-<标题>.md`）与清洗去噪后的纯净完整对话实录（`<ID>-<标题>-chat.md`），采用 Obsidian 原生 YAML Frontmatter、Callouts 与双向链接排版；并将 `notes/` 纳入日常会话隔离范围，仅在明确按需复习时读取。
