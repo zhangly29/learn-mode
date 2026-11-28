@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Java P7 外科手术式知识图谱</title>
+  <title>Java P7 渐进式知识图谱 (v3.2)</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -16,6 +16,7 @@
       --amber: #f59e0b;
       --blue: #38bdf8;
       --rose: #fb7185;
+      --violet: #a78bfa;
       --slate: #475569;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -29,7 +30,7 @@
     header {
       position: sticky; top: 0; z-index: 30;
       backdrop-filter: blur(12px);
-      background: rgba(11, 16, 32, 0.88);
+      background: rgba(11, 16, 32, 0.9);
       border-bottom: 1px solid var(--border);
       padding: 14px 24px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
@@ -39,9 +40,9 @@
     .brand p { font-size: 12px; color: var(--muted); margin-top: 3px; }
     .stats { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
     .progress-wrap { display: flex; align-items: center; gap: 10px; }
-    .progress-bar { width: 160px; height: 8px; border-radius: 999px; background: #1e293b; overflow: hidden; border: 1px solid var(--border); }
+    .progress-bar { width: 150px; height: 8px; border-radius: 999px; background: #1e293b; overflow: hidden; border: 1px solid var(--border); }
     .progress-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #10b981); width: 0%; transition: width .35s ease; }
-    .progress-text { font-size: 13px; font-weight: 600; color: #f8fafc; font-variant-numeric: tabular-nums; }
+    .progress-text { font-size: 12.5px; font-weight: 600; color: #f8fafc; font-variant-numeric: tabular-nums; }
     .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .btn {
       background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
@@ -51,24 +52,24 @@
     .btn.active { background: rgba(56,189,248,.18); border-color: var(--blue); color: var(--blue); font-weight: 600; }
     .search {
       background: var(--panel); color: var(--text); border: 1px solid var(--border);
-      padding: 6px 11px; border-radius: 8px; font-size: 12px; width: 170px; outline: none;
+      padding: 6px 11px; border-radius: 8px; font-size: 12px; width: 190px; outline: none;
     }
     .search:focus { border-color: var(--blue); }
 
-    .layout { display: grid; grid-template-columns: 1fr 390px; min-height: calc(100vh - 67px); }
-    @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } aside { position: fixed; right: 0; top: 67px; bottom: 0; z-index: 40; transform: translateX(100%); transition: transform .2s; } aside.open { transform: translateX(0); } }
+    .layout { display: grid; grid-template-columns: 1fr 440px; min-height: calc(100vh - 67px); }
+    @media (max-width: 1180px) { .layout { grid-template-columns: 1fr; } aside { position: fixed; right: 0; top: 67px; bottom: 0; z-index: 40; width: min(440px, 95vw); transform: translateX(100%); transition: transform .2s; } aside.open { transform: translateX(0); } }
 
     .canvas-wrap { position: relative; padding: 24px 28px 60px; overflow: auto; }
     .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; font-size: 12px; color: var(--muted); align-items: center; }
     .legend-item { display: flex; align-items: center; gap: 6px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
     .dot.mastered { background: var(--green); box-shadow: 0 0 8px rgba(16,185,129,.7); }
     .dot.in_progress { background: var(--amber); box-shadow: 0 0 8px rgba(245,158,11,.7); }
     .dot.ready { background: var(--blue); }
     .dot.todo { background: var(--slate); }
     .dot.locked { background: #334155; border: 1px dashed #64748b; }
 
-    .graph-stage { position: relative; min-width: 820px; }
+    .graph-stage { position: relative; min-width: 780px; }
     svg.edges-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
     .domains-list { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 22px; }
 
@@ -86,7 +87,7 @@
     .domain-sub { font-size: 12px; color: var(--muted); font-weight: 400; }
     .domain-stat { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-    .nodes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px; }
+    .nodes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 12px; }
 
     .node-card {
       position: relative;
@@ -118,7 +119,16 @@
     .node-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 6px; }
     .node-level { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: rgba(148,163,184,.12); color: var(--muted); border: 1px solid rgba(148,163,184,.2); }
     .node-title { font-size: 13px; font-weight: 600; line-height: 1.38; color: #f1f5f9; }
-    .node-essence { font-size: 11px; color: #6ee7b7; margin-top: 6px; line-height: 1.4; border-top: 1px solid rgba(16,185,129,.22); padding-top: 5px; }
+    .unit-dots-row { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(148,163,184,.12); }
+    .unit-dots { display: flex; align-items: center; gap: 5px; }
+    .u-pip { width: 12px; height: 5px; border-radius: 3px; background: #334155; }
+    .u-pip.mastered { background: var(--green); }
+    .u-pip.in_progress { background: var(--amber); }
+    .u-pip.syn { width: 6px; height: 6px; border-radius: 50%; margin-left: 3px; border: 1px solid #64748b; background: transparent; }
+    .u-pip.syn.mastered { background: var(--green); border-color: var(--green); }
+    .u-pip.syn.ready { border-color: var(--blue); }
+    .unit-count { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .node-essence { font-size: 11px; color: #6ee7b7; margin-top: 6px; line-height: 1.4; }
 
     aside {
       background: var(--panel);
@@ -141,10 +151,40 @@
     .pill-locked { background: rgba(51,65,85,.35); color: #94a3b8; border: 1px dashed #64748b; }
 
     .card-sec { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; }
-    .card-sec h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .card-sec h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
     .card-sec p { font-size: 13px; line-height: 1.6; color: #e2e8f0; }
     .essence-box { background: rgba(16,185,129,.1); border-color: rgba(16,185,129,.45); }
     .essence-box p { color: #a7f3d0; font-weight: 500; }
+
+    .units-stack { display: flex; flex-direction: column; gap: 9px; }
+    .unit-item {
+      background: rgba(11, 16, 32, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 11px;
+    }
+    .unit-item.u-mastered { border-color: rgba(16,185,129,.5); background: rgba(16,185,129,.08); }
+    .unit-item.u-in_progress { border-color: rgba(245,158,11,.55); background: rgba(245,158,11,.08); }
+    .unit-item.u-syn { border-style: dashed; }
+    .unit-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .unit-id-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .unit-code { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; font-weight: 700; color: #7dd3fc; }
+    .mode-tag { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: rgba(167,139,250,.14); color: #c4b5fd; border: 1px solid rgba(167,139,250,.3); }
+    .unit-name { font-size: 13px; font-weight: 600; color: #f8fafc; margin-bottom: 4px; }
+    .unit-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .unit-essence { font-size: 11.5px; color: #6ee7b7; margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(16,185,129,.22); }
+    .unit-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+    .mini-btn {
+      font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 6px; cursor: pointer;
+      background: rgba(56,189,248,.16); color: #38bdf8; border: 1px solid rgba(56,189,248,.35);
+      text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .mini-btn:hover { background: rgba(56,189,248,.28); color: #fff; }
+    .mini-btn.asset { background: rgba(167,139,250,.14); color: #ddd6fe; border-color: rgba(167,139,250,.35); }
+    .mini-btn.asset:hover { background: rgba(167,139,250,.28); color: #fff; }
+    .mini-btn.note { background: rgba(16,185,129,.14); color: #6ee7b7; border-color: rgba(16,185,129,.35); }
+    .mini-btn.note:hover { background: rgba(16,185,129,.28); color: #fff; }
+    .mini-btn.disabled { opacity: .45; cursor: not-allowed; }
 
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
@@ -166,22 +206,22 @@
       opacity: 0; pointer-events: none; transition: all .2s; z-index: 99;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    code.path { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: #7dd3fc; word-break: break-all; }
+    code.path { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: #7dd3fc; word-break: break-all; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <h1>Java P7 外科手术式知识图谱 <span class="tag">DAG · 34 Core + 5 DLC</span></h1>
+      <h1>Java P7 渐进式知识图谱 <span class="tag">v3.2 · 34 节点 · 单元级闭环</span></h1>
       <p id="metaStack">加载中...</p>
     </div>
     <div class="stats">
       <div class="progress-wrap">
         <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-        <span class="progress-text" id="progressText">0 / 34 (0%)</span>
+        <span class="progress-text" id="progressText">0 / 34 节点 · 加载中...</span>
       </div>
       <div class="controls">
-        <input class="search" id="searchInput" type="text" placeholder="搜索节点 / 关键词..." />
+        <input class="search" id="searchInput" type="text" placeholder="搜索节点 / 单元 / 关键词..." />
         <button class="btn active" id="toggleCrossBtn">跨层因果线: 开</button>
         <button class="btn" id="toggleDepsBtn">所有依赖线: 关</button>
         <button class="btn" id="filterReadyBtn">仅看可开课</button>
@@ -193,11 +233,11 @@
     <main class="canvas-wrap">
       <div class="legend">
         <span class="legend-item"><i class="dot mastered"></i>已掌控 (Mastered)</span>
-        <span class="legend-item"><i class="dot in_progress"></i>实验中 (In Progress)</span>
+        <span class="legend-item"><i class="dot in_progress"></i>学习中 (In Progress)</span>
         <span class="legend-item"><i class="dot ready"></i>依赖就绪 (Ready)</span>
         <span class="legend-item"><i class="dot todo"></i>待探索 (Todo)</span>
         <span class="legend-item"><i class="dot locked"></i>DLC 扩展包</span>
-        <span style="margin-left:auto;color:#64748b;">点击任意节点高亮上下游因果网络 · 再次点击空白处取消</span>
+        <span style="margin-left:auto;color:#64748b;">卡片底部小条代表各单元进度，圆点代表节点贯通 · 点击卡片展开单元与笔记</span>
       </div>
       <div class="graph-stage" id="graphStage">
         <svg class="edges-layer" id="edgesSvg"></svg>
@@ -207,10 +247,10 @@
 
     <aside id="detailPanel">
       <div class="detail-empty">
-        <strong style="color:#f8fafc;font-size:15px;">点击左侧任意节点查看因果档案</strong><br /><br />
-        • <b>宏观视野</b>：6 大域由计算内存墙 → IO 状态墙 → 网络共识墙自上而下构建。<br />
-        • <b>跨层任督二脉</b>：粉红虚线展示底层机制如何向上决定架构边界。<br />
-        • <b>零摩擦开课</b>：选中节点后点击「复制开课指令」，粘贴进新会话即可冷启动。
+        <strong style="color:#f8fafc;font-size:15px;">点击左侧任意节点展开学习单元</strong><br /><br />
+        • <b>宏观 + 微观双层</b>：34 个主节点构成技术因果 DAG，每个主节点按真实知识复杂度拆成 2~6 个约 10~15 分钟的原子学习单元 + 1 次串联贯通。<br />
+        • <b>单单元即学即结算</b>：选中单元后复制 <code>开始 C1.1</code>，学透即刻点亮并沉淀 Obsidian 笔记与交互可视化图解。<br />
+        • <b>复习零摩擦</b>：已完成单元的交互动效、IDEA 源码与 Obsidian 笔记路径直接挂在右侧清单里随时回看。
       </div>
     </aside>
   </div>
@@ -241,11 +281,32 @@
       let onlyReady = false;
       let keyword = "";
 
+      const modeLabels = {
+        surprise: "反常探索",
+        visual: "交互图解",
+        evolution: "演进推演",
+        benchmark: "量化对比"
+      };
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
       function effectiveStatus(node) {
-        if (node.status === "mastered" || node.status === "in_progress" || node.status === "locked") {
-          return node.status;
+        if (node.status === "locked") return "locked";
+        const units = node.units || [];
+        const synDone = node.synthesis?.status === "mastered";
+        if (node.status === "mastered" || (units.length > 0 && units.every(u => u.status === "mastered") && synDone)) {
+          return "mastered";
         }
-        const depsDone = (node.deps || []).every(d => nodeMap.get(d)?.status === "mastered");
+        if (node.status === "in_progress" || units.some(u => u.status === "in_progress" || u.status === "mastered")) {
+          return "in_progress";
+        }
+        const depsDone = (node.deps || []).every(d => effectiveStatus(nodeMap.get(d)) === "mastered");
         return depsDone ? "ready" : "todo";
       }
 
@@ -274,10 +335,15 @@
       function updateHeader() {
         document.getElementById("metaStack").textContent = data.meta.stack + " · 更新于 " + data.meta.updatedAt;
         const coreNodes = data.nodes.filter(n => !domainMap.get(n.domain)?.isDlc);
-        const mastered = coreNodes.filter(n => n.status === "mastered").length;
-        const pct = coreNodes.length ? Math.round((mastered / coreNodes.length) * 100) : 0;
+        const masteredNodes = coreNodes.filter(n => effectiveStatus(n) === "mastered").length;
+        const allUnits = coreNodes.flatMap(n => n.units || []);
+        const masteredUnits = allUnits.filter(u => u.status === "mastered").length;
+        const pct = allUnits.length
+          ? Math.round((masteredUnits / allUnits.length) * 100)
+          : (coreNodes.length ? Math.round((masteredNodes / coreNodes.length) * 100) : 0);
         document.getElementById("progressFill").style.width = pct + "%";
-        document.getElementById("progressText").textContent = `${mastered} / ${coreNodes.length} (${pct}%)`;
+        document.getElementById("progressText").textContent =
+          `${masteredNodes} / ${coreNodes.length} 节点 · ${masteredUnits} / ${allUnits.length} 单元 (${pct}%)`;
       }
 
       function getRelatedSet(id) {
@@ -307,7 +373,8 @@
             const st = effectiveStatus(n);
             if (onlyReady && st !== "ready" && st !== "in_progress") return false;
             if (kw) {
-              const hay = `${n.id} ${n.title} ${n.why} ${n.core} ${n.tradeoff} ${n.labAnchor}`.toLowerCase();
+              const unitText = (n.units || []).map(u => `${u.id} ${u.title} ${u.summary} ${u.essence}`).join(" ");
+              const hay = `${n.id} ${n.title} ${n.why} ${n.core} ${n.tradeoff} ${n.labAnchor} ${unitText}`.toLowerCase();
               if (!hay.includes(kw)) return false;
             }
             return true;
@@ -317,15 +384,21 @@
           const row = document.createElement("section");
           row.className = "domain-row" + (dom.isDlc ? " dlc-row" : "");
 
-          const masteredCount = domNodes.filter(n => n.status === "mastered").length;
+          const masteredCount = domNodes.filter(n => effectiveStatus(n) === "mastered").length;
+          const domUnits = domNodes.flatMap(n => n.units || []);
+          const domUnitsDone = domUnits.filter(u => u.status === "mastered").length;
+          const statText = dom.isDlc
+            ? `${domNodes.length} 扩展包`
+            : `${masteredCount}/${domNodes.length} 节点 · ${domUnitsDone}/${domUnits.length} 单元`;
+
           row.innerHTML = `
             <div class="domain-header">
               <div class="domain-title">
-                <span class="domain-badge" style="background:${dom.color}">${dom.code}</span>
-                <span>${dom.name}</span>
-                <span class="domain-sub">— ${dom.subtitle}</span>
+                <span class="domain-badge" style="background:${dom.color}">${esc(dom.code)}</span>
+                <span>${esc(dom.name)}</span>
+                <span class="domain-sub">— ${esc(dom.subtitle)}</span>
               </div>
-              <div class="domain-stat">${dom.isDlc ? domNodes.length + " 扩展包" : masteredCount + " / " + domNodes.length + " 已点亮"}</div>
+              <div class="domain-stat">${statText}</div>
             </div>
             <div class="nodes-grid"></div>
           `;
@@ -333,19 +406,35 @@
 
           visibleNodes.forEach(n => {
             const st = effectiveStatus(n);
+            const units = n.units || [];
+            const doneUnits = units.filter(u => u.status === "mastered").length;
+            const allUnitsDone = units.length > 0 && doneUnits === units.length;
+            const synStatus = n.synthesis?.status === "mastered" ? "mastered" : (allUnitsDone ? "ready" : "");
+
             const card = document.createElement("div");
             card.className = `node-card status-${st}`;
             card.dataset.id = n.id;
             if (selectedId === n.id) card.classList.add("selected");
             else if (related) card.classList.add(related.has(n.id) ? "related" : "dimmed");
 
+            const pipsHtml = units.length ? `
+              <div class="unit-dots-row">
+                <div class="unit-dots" title="小条为各单元进度，圆点为节点贯通">
+                  ${units.map(u => `<span class="u-pip ${esc(u.status)}"></span>`).join("")}
+                  <span class="u-pip syn ${synStatus}" title="节点串联贯通"></span>
+                </div>
+                <span class="unit-count">${doneUnits}/${units.length} 单元</span>
+              </div>
+            ` : "";
+
             card.innerHTML = `
               <div class="node-top">
-                <span class="node-id"><i class="dot ${st}"></i>${n.id}</span>
-                <span class="node-level">${n.level}</span>
+                <span class="node-id"><i class="dot ${st}"></i>${esc(n.id)}</span>
+                <span class="node-level">${esc(n.level)}</span>
               </div>
-              <div class="node-title">${n.title}</div>
-              ${n.essence ? `<div class="node-essence">「${n.essence}」</div>` : ""}
+              <div class="node-title">${esc(n.title)}</div>
+              ${pipsHtml}
+              ${n.essence ? `<div class="node-essence">「${esc(n.essence)}」</div>` : ""}
             `;
             card.addEventListener("click", (ev) => {
               ev.stopPropagation();
@@ -401,7 +490,6 @@
           return `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-opacity="${opacity}" ${dash ? `stroke-dasharray="${dash}"` : ""} marker-end="url(#${marker})" />`;
         }
 
-        // Standard DAG dependency edges
         data.nodes.forEach(n => {
           (n.deps || []).forEach(depId => {
             const isSel = selectedId && (selectedId === n.id || selectedId === depId);
@@ -412,7 +500,6 @@
           });
         });
 
-        // Cross-domain causal bridges
         if (showCross) {
           (data.crossEdges || []).forEach(e => {
             const isSel = selectedId && (selectedId === e.from || selectedId === e.to);
@@ -433,73 +520,144 @@
         const st = effectiveStatus(n);
         const stLabels = {
           mastered: ["已掌控", "pill-mastered"],
-          in_progress: ["实验中", "pill-in_progress"],
+          in_progress: ["学习中", "pill-in_progress"],
           ready: ["依赖就绪 · 可开课", "pill-ready"],
           todo: ["待探索", "pill-todo"],
           locked: ["DLC 扩展包", "pill-locked"]
         };
         const [stText, stCls] = stLabels[st];
 
+        const units = n.units || [];
+        const nextUnit = units.find(u => u.status !== "mastered");
+        const allUnitsDone = units.length > 0 && units.every(u => u.status === "mastered");
+        const primaryCmd = st === "locked"
+          ? `开始 ${n.id}`
+          : (nextUnit ? `开始 ${nextUnit.id}` : `贯通 ${n.id}`);
+        const primaryLabel = st === "locked"
+          ? `复制指令 (${n.id})`
+          : (nextUnit ? `继续下一单元：${nextUnit.id}` : (n.synthesis?.status === "mastered" ? `复盘贯通 ${n.id}` : `进入节点贯通：${n.id}`));
+
         const downstream = data.nodes.filter(x => (x.deps || []).includes(n.id));
         const crosses = (data.crossEdges || []).filter(e => e.from === n.id || e.to === n.id);
+
+        const unitStatusText = { todo: ["待学", "pill-todo"], in_progress: ["学习中", "pill-in_progress"], mastered: ["已掌控", "pill-mastered"] };
+
+        const unitsHtml = units.length ? `
+          <div class="card-sec">
+            <h3><span>最小学习单元 (${units.filter(u => u.status === "mastered").length}/${units.length})</span><span>1 单元 ≈ 10~15 分钟</span></h3>
+            <div class="units-stack">
+              ${units.map(u => {
+                const [uTxt, uCls] = unitStatusText[u.status] || unitStatusText.todo;
+                const cmdText = u.status === "in_progress" ? `结算 ${u.id}` : `开始 ${u.id}`;
+                const btnText = u.status === "mastered" ? `重学 ${u.id}` : (u.status === "in_progress" ? `复制 结算 ${u.id}` : `复制 开始 ${u.id}`);
+                return `
+                  <div class="unit-item u-${esc(u.status)}">
+                    <div class="unit-head">
+                      <div class="unit-id-wrap">
+                        <span class="unit-code">${esc(u.id)}</span>
+                        ${u.mode ? `<span class="mode-tag">${esc(modeLabels[u.mode] || u.mode)}</span>` : ""}
+                      </div>
+                      <span class="status-pill ${uCls}">${uTxt}</span>
+                    </div>
+                    <div class="unit-name">${esc(u.title)}</div>
+                    <div class="unit-desc">${esc(u.summary)}</div>
+                    ${u.essence ? `<div class="unit-essence">「${esc(u.essence)}」</div>` : ""}
+                    <div class="unit-actions">
+                      <button class="mini-btn" data-copy="${esc(u.status === 'mastered' ? '开始 ' + u.id : cmdText)}" data-label="已复制单元指令">${btnText}</button>
+                      ${u.visualFile ? `<a class="mini-btn asset" href="./${esc(u.visualFile)}" target="_blank">🎨 交互动画</a>` : ""}
+                      ${u.noteFile ? `<a class="mini-btn note" href="./${esc(u.noteFile)}" target="_blank">📝 精炼笔记</a>` : ""}
+                      ${u.chatFile ? `<a class="mini-btn note" href="./${esc(u.chatFile)}" target="_blank">💬 对话实录</a>` : ""}
+                    </div>
+                    ${u.labFile ? `<div style="margin-top:6px;"><code class="path">IDEA: ${esc(u.labFile)}</code></div>` : ""}
+                  </div>
+                `;
+              }).join("")}
+
+              <div class="unit-item u-syn ${n.synthesis?.status === "mastered" ? "u-mastered" : ""}">
+                <div class="unit-head">
+                  <div class="unit-id-wrap">
+                    <span class="unit-code">${esc(n.id)} · 贯通</span>
+                    <span class="mode-tag">串联整合</span>
+                  </div>
+                  <span class="status-pill ${n.synthesis?.status === "mastered" ? "pill-mastered" : (allUnitsDone ? "pill-ready" : "pill-todo")}">
+                    ${n.synthesis?.status === "mastered" ? "已贯通" : (allUnitsDone ? "已解锁" : "待单元全亮")}
+                  </span>
+                </div>
+                <div class="unit-name">节点内多知识串联与白板边界推演</div>
+                <div class="unit-desc">把以上 ${units.length} 个独立单元拧成一条完整工程因果线，在生产约束下完成综合判断。</div>
+                ${n.synthesis?.essence ? `<div class="unit-essence">「${esc(n.synthesis.essence)}」</div>` : ""}
+                <div class="unit-actions">
+                  <button class="mini-btn ${allUnitsDone || n.synthesis?.status === "mastered" ? "" : "disabled"}" data-copy="贯通 ${esc(n.id)}" data-label="已复制贯通指令">复制 贯通 ${esc(n.id)}</button>
+                  ${n.synthesis?.noteFile ? `<a class="mini-btn note" href="./${esc(n.synthesis.noteFile)}" target="_blank">📝 贯通笔记</a>` : ""}
+                  ${n.synthesis?.chatFile ? `<a class="mini-btn note" href="./${esc(n.synthesis.chatFile)}" target="_blank">💬 复盘实录</a>` : ""}
+                </div>
+              </div>
+            </div>
+          </div>
+        ` : "";
 
         panel.innerHTML = `
           <div class="detail-head">
             <div>
-              <span class="detail-id">${n.id} · ${domainMap.get(n.domain)?.name || ""}</span>
-              <div class="detail-title">${n.title}</div>
+              <span class="detail-id">${esc(n.id)} · ${esc(domainMap.get(n.domain)?.name || "")}</span>
+              <div class="detail-title">${esc(n.title)}</div>
             </div>
             <span class="status-pill ${stCls}">${stText}</span>
           </div>
 
           ${n.essence ? `
           <div class="card-sec essence-box">
-            <h3>我的一句话本质 <span>${n.masteredAt || ""}</span></h3>
-            <p>${n.essence}</p>
+            <h3>节点一句话本质 <span>${esc(n.masteredAt || "")}</span></h3>
+            <p>${esc(n.essence)}</p>
           </div>` : ""}
 
           <div class="actions">
-            <button class="btn-primary" id="copyStartBtn">复制开课指令</button>
-            <button class="btn-secondary" id="copyDefenseBtn">复制 P8 答辩指令</button>
+            <button class="btn-primary" id="copyStartBtn">${esc(primaryLabel)}</button>
+            <button class="btn-secondary" id="copyDefenseBtn">复制 P8答辩 ${esc(n.id)}</button>
           </div>
+
+          ${unitsHtml}
 
           <div class="card-sec">
             <h3>历史痛点 · Why</h3>
-            <p>${n.why}</p>
+            <p>${esc(n.why)}</p>
           </div>
           <div class="card-sec">
             <h3>核心机制 · How</h3>
-            <p>${n.core}</p>
+            <p>${esc(n.core)}</p>
           </div>
           <div class="card-sec">
             <h3>代价与失效边界 · Trade-off</h3>
-            <p>${n.tradeoff}</p>
+            <p>${esc(n.tradeoff)}</p>
           </div>
           <div class="card-sec">
-            <h3>外科手术实验锚点 · Lab</h3>
-            <p>${n.labAnchor}</p>
-            ${n.labPath ? `<div style="margin-top:6px;"><code class="path">${n.labPath}</code></div>` : ""}
+            <h3>IDEA 实验包路径</h3>
+            <p>${esc(n.labAnchor)}</p>
+            ${n.labPath ? `<div style="margin-top:6px;"><code class="path">${esc(n.labPath)}</code></div>` : ""}
           </div>
 
           <div class="card-sec">
             <h3>因果网络 · 上游依赖 (${(n.deps || []).length}) / 解锁下游 (${downstream.length})</h3>
             <div class="chips" style="margin-bottom:${crosses.length ? "8px" : "0"};">
-              ${(n.deps || []).map(d => `<span class="chip" data-jump="${d}">← ${d} ${nodeMap.get(d)?.title || ""}</span>`).join("")}
-              ${downstream.map(d => `<span class="chip" data-jump="${d.id}">→ ${d.id} ${d.title}</span>`).join("")}
+              ${(n.deps || []).map(d => `<span class="chip" data-jump="${esc(d)}">← ${esc(d)} ${esc(nodeMap.get(d)?.title || "")}</span>`).join("")}
+              ${downstream.map(d => `<span class="chip" data-jump="${esc(d.id)}">→ ${esc(d.id)} ${esc(d.title)}</span>`).join("")}
               ${!(n.deps || []).length && !downstream.length ? '<span style="font-size:12px;color:#64748b;">独立起点节点</span>' : ""}
             </div>
             ${crosses.length ? `
               <div class="chips">
                 ${crosses.map(c => {
                   const target = c.from === n.id ? c.to : c.from;
-                  return `<span class="chip cross" data-jump="${target}">⚡ ${c.from}→${c.to}：${c.label}</span>`;
+                  return `<span class="chip cross" data-jump="${esc(target)}">⚡ ${esc(c.from)}→${esc(c.to)}：${esc(c.label)}</span>`;
                 }).join("")}
               </div>` : ""}
           </div>
         `;
 
-        panel.querySelector("#copyStartBtn").addEventListener("click", () => copyText(`开始 ${n.id}`, "已复制开课指令"));
+        panel.querySelector("#copyStartBtn").addEventListener("click", () => copyText(primaryCmd, "已复制指令"));
         panel.querySelector("#copyDefenseBtn").addEventListener("click", () => copyText(`P8答辩 ${n.id}`, "已复制答辩指令"));
+        panel.querySelectorAll("[data-copy]").forEach(btn => {
+          btn.addEventListener("click", () => copyText(btn.dataset.copy, btn.dataset.label || "已复制"));
+        });
         panel.querySelectorAll("[data-jump]").forEach(el => {
           el.addEventListener("click", () => selectNode(el.dataset.jump));
         });

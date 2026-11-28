@@ -1,14 +1,14 @@
 {
   "meta": {
-    "title": "Java P7 外科手术式知识图谱",
-    "version": "1.0.0",
-    "stack": "JDK 21 LTS · Spring Boot 3.x · MySQL 8 · Redis 7 · Kafka · JFR/OTel",
-    "updatedAt": "2026-11-27"
+    "title": "Java P7 渐进式知识图谱",
+    "version": "3.2.0",
+    "stack": "JDK 21 / 25 LTS · Spring Boot 3.x / 4.x · MySQL 8.4 LTS · Redis 7 / 8 · Kafka 4.x · JFR/OTel",
+    "updatedAt": "2026-11-28"
   },
   "domains": [
     {
       "id": "concurrency",
-      "code": "D1",
+      "code": "DOM1",
       "name": "硬件因果与并发演进",
       "subtitle": "计算与内存墙 · 单机并发公理",
       "color": "#38bdf8",
@@ -16,7 +16,7 @@
     },
     {
       "id": "jvm",
-      "code": "D2",
+      "code": "DOM2",
       "name": "现代 JVM、OS 边界与可观测性",
       "subtitle": "从黑盒调参到白盒实证归因",
       "color": "#a78bfa",
@@ -24,23 +24,23 @@
     },
     {
       "id": "spring",
-      "code": "D3",
-      "name": "现代 Spring Boot 3 与 Web 内核",
+      "code": "DOM3",
+      "name": "现代 Spring Boot 3.x / 4.x 与 Web 内核",
       "subtitle": "零 CRUD 废话，直击代理/事务/云原生内核",
       "color": "#34d399",
       "tier": 3
     },
     {
       "id": "storage",
-      "code": "D4",
+      "code": "DOM4",
       "name": "存储引擎与缓存底层",
-      "subtitle": "IO 与状态墙 · MySQL 8 & Redis 7 引擎级因果",
+      "subtitle": "IO 与状态墙 · MySQL 8 & Redis 7/8 引擎级因果",
       "color": "#fbbf24",
       "tier": 4
     },
     {
       "id": "distributed",
-      "code": "D5",
+      "code": "DOM5",
       "name": "分布式协作与 Kafka 消息架构",
       "subtitle": "网络与共识墙 · 部分失败下的工程防线",
       "color": "#fb7185",
@@ -48,7 +48,7 @@
     },
     {
       "id": "architecture",
-      "code": "D6",
+      "code": "DOM6",
       "name": "P7 架构师实战与系统演进",
       "subtitle": "过载保护 · 容量算账 · 老系统无损重构",
       "color": "#f97316",
@@ -73,12 +73,19 @@
       "level": "L1",
       "deps": [],
       "why": "CPU 与主存存在百倍速差，引入多级缓存与指令重排后，多线程程序的直觉顺序性彻底失效。",
-      "core": "MESI 缓存一致性、64B 缓存行伪共享、JMM Happens-Before、volatile 内存屏障语义。",
+      "core": "MESI 缓存一致性、64B 缓存行伪共享、StoreLoad 重排与 DCL 半初始化、JMM Happens-Before 契约。",
       "tradeoff": "内存屏障禁用重排并触发缓存失效/刷新，换取跨核可见性与有序性，高频写路径需警惕总线风暴。",
-      "labAnchor": "多线程写相邻数组元素复现伪共享耗时暴涨 5 倍，加填充修复；无 volatile 复现死循环。",
+      "labAnchor": "可见性死循环反转 + 64B 伪共享对比 + 指令重排 DCL 破案 + Happens-Before 推演。",
       "labPath": "labs/src/main/java/com/learn/c1/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "C1.1", "title": "多核缓存可见性与 volatile 语义", "mode": "surprise", "status": "todo", "summary": "为什么线程修改了共享变量，另一线程却死循环看不见？拆透 Store Buffer、JIT 提升与 volatile 边界。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "C1.2", "title": "64 字节缓存行与伪共享（False Sharing）", "mode": "visual", "status": "todo", "summary": "两个线程各写独立字段为何反而慢数倍？解剖 Cache Line 乒乓失效与填充隔离代价。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "C1.3", "title": "指令重排真相与 DCL 单例半初始化破案", "mode": "surprise", "status": "todo", "summary": "代码按顺序写为何会被 CPU 与编译器重排？拆解 new 对象三步重排导致 DCL 拿到半成品对象的现场。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "C1.4", "title": "JMM 抽象与 Happens-Before 核心契约", "mode": "evolution", "status": "todo", "summary": "Java 如何屏蔽 x86/ARM 硬件内存模型差异？用 Happens-Before 规则统一判断跨线程可见与有序保证。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "C2",
@@ -90,10 +97,17 @@
       "why": "互斥锁在高频小临界区引发内核态切换，而 CAS 在高并发热点下又会退化为 CPU 空转自旋风暴。",
       "core": "CAS 硬件原子指令与 ABA、LongAdder 分段热点分散、ConcurrentHashMap 桶级并发与复合操作非原子陷阱。",
       "tradeoff": "LongAdder 用空间与读时汇总精度换极高写吞吐；CHM 保证单次操作安全，但组合读写仍需 compute 原子化。",
-      "labAnchor": "16 线程压测 synchronized / AtomicLong / LongAdder 数量级反差 + 修复 CHM get-then-put 竞态。",
+      "labAnchor": "CAS 边界 + AtomicLong vs LongAdder + CHM 演进 + 复合竞态修复。",
       "labPath": "labs/src/main/java/com/learn/c2/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "C2.1", "title": "CAS 硬件原子原语与 ABA 隐患", "mode": "evolution", "status": "todo", "summary": "为什么不用重量级锁也能实现线程安全更新？理解 cmpxchg、自旋代价与版本号解 ABA。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "C2.2", "title": "热点风暴与 LongAdder 分段细胞演进", "mode": "benchmark", "status": "todo", "summary": "高并发下 AtomicLong 为何慢过锁？看懂 Striped64 Cell 数组分散热点与缓存行填充。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "C2.3", "title": "ConcurrentHashMap 演进：分段锁到 CAS+桶锁", "mode": "visual", "status": "todo", "summary": "JDK 8 为何放弃 Segment 分段锁改用 CAS + synchronized 桶头锁？理解并发扩容协同与红黑树化。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "C2.4", "title": "并发容器复合操作竞态与 compute 死锁坑", "mode": "surprise", "status": "todo", "summary": "用了 CHM 为何还会丢更新？拆透 get-then-put 非原子坑、弱一致迭代器与 computeIfAbsent 递归死锁。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "C3",
@@ -103,12 +117,19 @@
       "level": "L1",
       "deps": ["C1", "C2"],
       "why": "同步器各自维护排队与唤醒逻辑极易出错；JDK 15+ 废弃偏向锁因现代并发下撤销 STW 收益为负。",
-      "core": "AQS state + CLH 变体队列、Mark Word 锁状态跃迁、synchronized vs ReentrantLock（可中断/多条件/公平性）。",
+      "core": "Mark Word 锁升级与偏向锁退场、AQS state 统一抽象、CLH 变体队列与 Condition 多条件队列、公平锁吞吐代价。",
       "tradeoff": "公平锁消除饥饿但吞吐断崖下跌；锁粒度过粗降并发，过细增加获取开销与死锁面。",
-      "labAnchor": "JOL 观测对象头 Mark Word 锁态跃迁 + 公平锁与非公平锁高竞争吞吐反差。",
+      "labAnchor": "JOL 对象头与偏向锁演进 + AQS state 抽象 + CLH/Condition 流转 + 公平锁压测。",
       "labPath": "labs/src/main/java/com/learn/c3/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "C3.1", "title": "对象头 Mark Word、锁升级与偏向锁退场史", "mode": "visual", "status": "todo", "summary": "用 JOL 看清无锁、轻量级自旋到 Monitor 的物理跃迁，并对照 JDK 8 理解 JDK 15+ 废弃偏向锁的 STW 账本。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "C3.2", "title": "AQS 统一抽象：volatile state 与独占/共享模板方法", "mode": "evolution", "status": "todo", "summary": "ReentrantLock、Semaphore、CountDownLatch 为何底层共用同一套框架？看懂 state 状态机与模板方法钩子。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "C3.3", "title": "AQS 同步队列（CLH 变体）与 Condition 多条件队列", "mode": "visual", "status": "todo", "summary": "抢锁失败后线程去哪排队了？看懂双向链表挂起唤醒（LockSupport）与 Condition 如何解决单一 wait/notify 惊群。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "C3.4", "title": "公平锁与非公平锁的吞吐悬崖及锁粒度权衡", "mode": "benchmark", "status": "todo", "summary": "仅因新线程允许“插队抢锁”，为何吞吐就能比严格排队高出数倍？实测反差并掌握可中断/超时锁选型。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "C4",
@@ -120,10 +141,16 @@
       "why": "每次请求建 OS 线程开销大且无上限会打爆内存，但错误配置的池化队列反而把快失败变成慢雪崩或 OOM。",
       "core": "ThreadPoolExecutor 7 参数执行顺序、有界/无界/SynchronousQueue 反压语义、父子任务共用池饥饿死锁。",
       "tradeoff": "CallerRunsPolicy 天然反压但会阻塞主线程/Tomcat 线程；无界队列藏住异常直到进程 OOM。",
-      "labAnchor": "30 行复现父子任务共用同一线程池永久死锁 + 队列堆积雪崩，改 1 行隔离/有界修复。",
+      "labAnchor": "7 参数调度可视化 + 反压策略抉择 + 父子任务共用池饥饿死锁。",
       "labPath": "labs/src/main/java/com/learn/c4/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "C4.1", "title": "ThreadPoolExecutor 7 参数调度与反直觉路径", "mode": "visual", "status": "todo", "summary": "为什么最大线程数配置了却迟迟不扩容？厘清核心线程 → 队列入队 → 扩容 → 拒绝的执行时序。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "C4.2", "title": "工作队列选型与 CallerRunsPolicy 反压边界", "mode": "evolution", "status": "todo", "summary": "为什么 Executors 默认工厂方法禁止用于生产？看懂有界队列、SynchronousQueue 与背压反噬。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "C4.3", "title": "父子任务共用线程池导致的饥饿死锁", "mode": "surprise", "status": "todo", "summary": "没有任何锁冲突为何线程全部卡死？复现父子依赖占满核心线程与队列互等。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "C5",
@@ -135,25 +162,37 @@
       "why": "串行调用多下游拉长端到端 RT；引入异步编排与线程复用后，ThreadLocal 与默认公共池的隐式假设被击穿。",
       "core": "CompletableFuture DAG 编排、异常吞噬与超时控制、ForkJoinPool.commonPool 污染、ThreadLocal 串号与泄漏。",
       "tradeoff": "异步换取延迟并行折叠，代价是排障栈断裂、上下文显式传递成本与线程池隔离复杂度。",
-      "labAnchor": "复现线程池复用导致 ThreadLocal 用户态串号污染 + 默认 ForkJoinPool 被慢 IO 饿死。",
+      "labAnchor": "CompletableFuture 异常超时陷阱 + ThreadLocal 串号污染 + commonPool 饿死。",
       "labPath": "labs/src/main/java/com/learn/c5/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "C5.1", "title": "CompletableFuture 异步编排与异常超时失控", "mode": "surprise", "status": "todo", "summary": "用并行折叠接口 RT 后，为何异常会悄悄消失或下游一直不超时？掌握 orTimeout 与回调线程切换。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "C5.2", "title": "ThreadLocal 内存模型与线程池复用串号", "mode": "visual", "status": "todo", "summary": "弱引用 Key 为何还会内存泄漏？线程复用不清理又如何导致用户鉴权上下文串号？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "C5.3", "title": "ForkJoinPool.commonPool 污染与隔离边界", "mode": "benchmark", "status": "todo", "summary": "一个慢 IO 异步任务如何悄无声息饿死全进程默认公共池与 parallelStream？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "C6",
       "domain": "concurrency",
-      "title": "现代并发：JDK 21 虚拟线程与 Pinning",
+      "title": "现代并发：JDK 21/25 虚拟线程与 Pinning",
       "status": "todo",
       "level": "L2",
       "deps": ["C4", "C5"],
       "why": "OS 1:1 线程内存重且受限，WebFlux 响应式虽省线程但心智负担极重、调试链断裂，虚拟线程以同步写法换高并发 IO。",
-      "core": "M:N 调度与 Continuation 挂起、Carrier Thread Pinning（synchronized/JNI 钉住，对照 JDK 25 JEP 491 修复）、ScopedValue。",
+      "core": "M:N 调度与 Continuation 挂起、锁内阻塞引发 Carrier Thread Pinning（JDK 21 vs JDK 24/25 JEP 491 修复）、ScopedValue。",
       "tradeoff": "只加速高并发阻塞 IO，绝不加速 CPU 密集计算；误用池化虚拟线程或重度 ThreadLocal 缓存大对象会反噬内存。",
-      "labAnchor": "1 万阻塞并发对比平台线程 vs 虚拟线程；加 1 行 synchronized 复现 Pinning 吞吐雪崩再换 ReentrantLock 恢复。",
+      "labAnchor": "万级并发对比 + 锁内阻塞 Pinning 与 JEP 491 对照 + ScopedValue 演进。",
       "labPath": "labs/src/main/java/com/learn/c6/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "C6.1", "title": "M:N 协程调度与虚拟线程演进因果", "mode": "evolution", "status": "todo", "summary": "OS 线程为何扛不住万级并发？看懂 Continuation 栈帧搬移如何兼顾同步可读性与高吞吐 IO。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "C6.2", "title": "持有 synchronized 阻塞导致的 Pinning 与 JEP 491 演进", "mode": "surprise", "status": "todo", "summary": "短临界区同步不会卡死载体；只有持有监视器期间发生阻塞且占满全部载体线程才会雪崩！在 JDK 21 复现并对照 JDK 24/25 JEP 491。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "C6.3", "title": "虚拟线程反模式与 ScopedValue 替代", "mode": "evolution", "status": "todo", "summary": "为什么绝不能池化虚拟线程？为何百万协程下 ThreadLocal 会反噬内存而需要 ScopedValue？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "J1",
@@ -165,10 +204,16 @@
       "why": "统一加载保安全，但 SPI、Tomcat 多应用隔离、热部署与动态代理必须打破双亲委派，不当加载会打爆 Metaspace。",
       "core": "加载/链接/初始化时机、双亲委派与线程上下文类加载器（TCCL）、动态类卸载条件与 Metaspace OOM。",
       "tradeoff": "隔离类加载器换来依赖独立与热更新，代价是类型转换 ClassCastException 与元空间泄漏风险。",
-      "labAnchor": "自定义 ClassLoader 隔离同名不同版类 + 循环动态生成类触发 Metaspace OOM 实测。",
+      "labAnchor": "双亲委派剖析 + 自定义隔离 ClassLoader + 动态代理打爆 Metaspace。",
       "labPath": "labs/src/main/java/com/learn/j1/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "J1.1", "title": "类加载生命周期与双亲委派安全基石", "mode": "evolution", "status": "todo", "summary": "Class 文件从磁盘进 JVM 经历了哪几步？双亲委派是如何防止核心类被篡改与重复加载的？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "J1.2", "title": "打破双亲委派：SPI 困境、TCCL 与命名空间隔离", "mode": "surprise", "status": "todo", "summary": "JDBC DriverManager 为什么不得不倒过来用子类加载器？复现同名类跨 ClassLoader 的 ClassCastException。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "J1.3", "title": "类卸载条件与 Metaspace 元空间泄漏", "mode": "benchmark", "status": "todo", "summary": "什么条件都满足了类才能卸载？动态生成代理类如何一步步打爆原生内存 Metaspace。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "J2",
@@ -180,10 +225,16 @@
       "why": "不是所有 new 都上堆，也不是手写 for 循环测出的耗时就是真相——JIT 优化、对齐填充和压缩指针决定了真实内存与性能。",
       "core": "Mark Word / Klass / Compressed OOPs 32GB 边界、TLAB、逃逸分析与标量替换、JMH 防死代码消除与预热。",
       "tradeoff": "堆超 32GB 丢失压缩指针导致可用内存反而骤降；忽略 JMH 直接写循环压测会得出完全错误的优化决策。",
-      "labAnchor": "JOL 查看对象内存对齐；开关 -XX:-DoEscapeAnalysis 观测 GC 次数断崖；对比朴素计时被 JIT 骗过 vs JMH。",
+      "labAnchor": "JOL 对象布局与 32GB 压缩指针 + 逃逸分析标量替换 + JMH 严谨基准。",
       "labPath": "labs/src/main/java/com/learn/j2/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "J2.1", "title": "对象内存布局、对齐填充与 32GB 压缩指针阈值", "mode": "visual", "status": "todo", "summary": "接续 C3.1 看清完整对象头与实例对齐：一个只含 1 个 int 的对象占多少字节？为什么给 JVM 堆配 32G 往往不如配 31G？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "J2.2", "title": "TLAB 分配与逃逸分析/标量替换", "mode": "benchmark", "status": "todo", "summary": "为什么循环里狂 new 对象却几乎不触发 GC？开关 -XX:-DoEscapeAnalysis 见证栈上打散奇迹。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "J2.3", "title": "JIT 死代码消除陷阱与 JMH 测量严谨性", "mode": "surprise", "status": "todo", "summary": "手写 for 循环跑出“0ms 零耗时”的假性能结论是怎么被 JIT 骗过的？用 JMH Blackhole 还原真相。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "J3",
@@ -193,12 +244,19 @@
       "level": "L2",
       "deps": ["J2"],
       "why": "堆内存从 GB 迈向数十/百 GB 后，传统分代 STW 停顿不可接受，推动 GC 从分区停顿预测（G1）演进至亚毫秒并发整理（分代 ZGC）。",
-      "core": "分代假说与三色标记、G1 Region/RSet/Humongous 大对象坑、JDK 21 分代 ZGC 染色指针与读屏障。",
+      "core": "分代假说、三色标记漏标与写屏障、G1 Region/RSet/Humongous 大对象坑、JDK 21/25 分代 ZGC 染色指针与读屏障。",
       "tradeoff": "ZGC 用 ~5~15% 吞吐与多映射内存成本换取 <1ms P99 停顿；分配速率超回收速率仍会触发 Allocation Stall。",
-      "labAnchor": "同一高分配压测程序切换 G1 vs -XX:+UseZGC -XX:+ZGenerational，直击统一 GC 日志 P99 停顿断崖反差。",
+      "labAnchor": "三色标记动画 + G1 Region/RSet + Humongous 坑 + G1 vs 分代 ZGC 压测对比。",
       "labPath": "labs/src/main/java/com/learn/j3/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "J3.1", "title": "分代假说与三色并发标记漏标防线（SATB）", "mode": "visual", "status": "todo", "summary": "业务线程与 GC 并发跑时怎么防止把活对象误删？可视化演练黑灰白三色标记与写屏障兜底。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "J3.2", "title": "G1 Region 分区、RSet 跨区索引与停顿预测", "mode": "visual", "status": "todo", "summary": "G1 为何抛弃连续分代改用等大 Region？看懂 Remembered Set 与 Card Table 如何避免扫描全堆。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "J3.3", "title": "G1 的真实局限：Humongous 大对象坑与 Full GC 退化", "mode": "evolution", "status": "todo", "summary": "明明设置了 200ms 停顿目标，G1 为何还会卡顿几秒？摸清大对象分配、Mixed GC 追不上分配速率的崩溃现场。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "J3.4", "title": "分代 ZGC：染色指针、读屏障自愈与 Allocation Stall", "mode": "benchmark", "status": "todo", "summary": "对象一边并发搬家、线程一边读写为何不会读错地址？实测 G1 与分代 ZGC 停顿断崖并看清代价。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "J4",
@@ -210,10 +268,16 @@
       "why": "有 GC 依然 OOM 的本质是无用对象挂在 GC Roots 可达链上或逃出堆外（DirectMemory），盲调 -Xmx 只会延缓死亡。",
       "core": "GC Roots 分类、强/软/弱/虚引用与 Cleaner 边界、Shallow vs Retained Size、Dominator Tree、堆外内存 NMT 追踪。",
       "tradeoff": "SoftReference 缓存缺乏淘汰确定性，反而加剧老年代抖动；Heap Dump 瞬间 STW，线上大堆需先摘流量再抓。",
-      "labAnchor": "埋入隐蔽静态引用链/未清理 ThreadLocal 触发自动 Heap Dump，通过分析脚本/工具直击 Dominator 根因。",
+      "labAnchor": "GC Roots 与四引用边界 + 隐蔽引用链 Heap Dump 破案 + 堆外内存 NMT 追踪。",
       "labPath": "labs/src/main/java/com/learn/j4/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "J4.1", "title": "GC Roots 可达链与强/软/弱/虚引用边界", "mode": "visual", "status": "todo", "summary": "谁才有资格当 GC Roots？为什么线上缓存绝不要直接依赖 SoftReference 而虚引用却用来回收堆外内存？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "J4.2", "title": "Dominator Tree 与 Heap Dump 破案实战", "mode": "surprise", "status": "todo", "summary": "Shallow Size 只有几 KB 的对象为何 Retained Size 高达几百 MB？沿着支配树精准锁定泄漏真凶。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "J4.3", "title": "DirectMemory 堆外泄漏与 NMT 原生追踪", "mode": "benchmark", "status": "todo", "summary": "jstat 看堆还有一半空余，为什么进程照样报 Direct buffer OOM？用 Native Memory Tracking 抓出堆外黑洞。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "J5",
@@ -225,10 +289,16 @@
       "why": "传统 jstack/jmap 属离散快照且易引发停顿，无法捕捉偶发毛刺；现代生产需要 <1% 开销的持续事件录制。",
       "core": "JFR (Java Flight Recorder) 采样原理与 Safepoint 偏差认知、CPU/Alloc/Lock 火焰图解读、Arthas 线上无侵入急救。",
       "tradeoff": "开启极细粒度方法追踪（trace）会放大 RT，生产应先用 JFR/profiler 低开销采样定位热点再精准观测。",
-      "labAnchor": "运行内置 CPU 热点 + 隐蔽锁竞争的程序，用 jcmd JFR 录制并解析出精确耗时方法与锁阻塞行号。",
+      "labAnchor": "JFR 低开销持续录制 + 火焰图解读与 Safepoint 偏差 + Arthas 现场诊断。",
       "labPath": "labs/src/main/java/com/learn/j5/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "J5.1", "title": "为什么 jstack 不够用了：JFR 持续事件录制原理", "mode": "evolution", "status": "todo", "summary": "jstack 只能看一时快照还拖慢线上，JFR 如何靠环形缓冲与低频采样把生产剖析开销压到 1% 以内？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "J5.2", "title": "CPU/Alloc/Lock 火焰图读法与 Safepoint 偏差", "mode": "visual", "status": "todo", "summary": "看懂“平顶山”宽度与栈深含义，识破传统采样只在安全点采集带来的假热点盲区。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "J5.3", "title": "Arthas 线上无侵入热诊断与 trace 反噬边界", "mode": "surprise", "status": "todo", "summary": "不改代码不重启怎么看线上的入参出参和慢调用耗时？同时警惕高频方法字节码增强引发的 RT 暴涨。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "J6",
@@ -237,13 +307,21 @@
       "status": "todo",
       "level": "L2",
       "deps": ["J3", "J4"],
-      "why": "Java 服务运行在 Linux cgroup 与 TCP 协议栈之上，只看 JVM 堆日志永远解释不了容器 OOMKilled 137 和连接耗尽。",
-      "core": "容器 cgroup 内存与 -XX:MaxRAMPercentage 留白（堆+元空间+堆外+线程栈）、Load vs CPU、TCP CLOSE_WAIT/TIME_WAIT 连接泄漏。",
-      "tradeoff": "MaxRAMPercentage 设过高（>75%）极易因堆外/PageCache 触发宿主机 OOM Killer 瞬间杀进程且无任何 GC 日志。",
-      "labAnchor": "极简本地 Server/Client 未关闭响应流复现大量 CLOSE_WAIT 连接泄漏 + 内存预算核算实验。",
+      "why": "Java 服务运行在 Linux cgroup 与 TCP 协议栈之上，只看 JVM 堆日志永远解释不了容器 OOMKilled 137、CPU CFS 毛刺和连接耗尽。",
+      "core": "Load vs CPU、容器内存与 MaxRAMPercentage、CPU CFS Throttling 与核数感知、TCP TIME_WAIT 与 CLOSE_WAIT 连接泄漏。",
+      "tradeoff": "MaxRAMPercentage 设过高（>75%）极易触发 OOM Killer 无日志杀进程；CPU limit 过窄会导致周期性 CFS Throttling 毛刺。",
+      "labAnchor": "Load vs CPU + 容器 OOMKilled 137 + CPU CFS 限流毛刺 + TIME_WAIT/CLOSE_WAIT 复现。",
       "labPath": "labs/src/main/java/com/learn/j6/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "J6.1", "title": "Linux Load Average vs CPU 利用率与切换瓶颈", "mode": "evolution", "status": "todo", "summary": "CPU 利用率只有 20% 为何 Load 飙到 100？分清可运行队列排队、不可中断 IO 等待与线程上下文切换风暴。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "J6.2", "title": "容器 OOMKilled 137 与 MaxRAMPercentage 内存账本", "mode": "benchmark", "status": "todo", "summary": "Pod 突然被杀连 GC 日志都没留下究竟是谁干的？算清 Heap + Metaspace + Direct + 栈 + PageCache 的完整预算。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "J6.3", "title": "容器 CPU 配额、CFS Throttling 毛刺与核数误判", "mode": "surprise", "status": "todo", "summary": "K8s 配了 2 核 limit 为何接口 P99 周期性卡顿 100ms？搞懂 CFS 100ms 配额耗尽限流及 GC/ForkJoin 核数（ActiveProcessorCount）踩坑。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "J6.4", "title": "TCP 四次挥手与 TIME_WAIT 端口耗尽治理", "mode": "visual", "status": "todo", "summary": "短连接高频压测时为何突然报 Cannot assign requested address？看懂 2MSL 等待机制与连接池复用。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "J6.5", "title": "CLOSE_WAIT 连接泄漏根因与 HTTP 未关流复现", "mode": "surprise", "status": "todo", "summary": "看到满屏 CLOSE_WAIT 时锅在对方还是自己代码？本地复现未关闭响应流并学会一眼区分责任归属。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "S1",
@@ -253,12 +331,18 @@
       "level": "L2",
       "deps": ["J1"],
       "why": "大型系统手写对象装配导致强耦合；理解生命周期扩展点才能驾驭框架增强，理解 AOP 才真正懂为何需要三级缓存。",
-      "core": "BeanDefinition → 实例化 → 属性填充 → BeanPostProcessor → 初始化；三级缓存（ObjectFactory 延迟代理）与 Boot 3 禁循环依赖因果。",
-      "tradeoff": "容忍循环依赖掩盖糟糕的模块分层，Spring Boot 3 默认禁止以强迫构造器注入和清晰边界。",
-      "labAnchor": "极简 Spring Boot 3 应用用自定义 BeanPostProcessor 完整打印装配时间线 + 复现构造器循环依赖报错。",
+      "core": "BeanDefinition → 实例化 → 属性填充 → BeanPostProcessor → 初始化；三级缓存（ObjectFactory 延迟代理）与默认禁循环依赖因果。",
+      "tradeoff": "容忍循环依赖掩盖糟糕的模块分层，现代 Spring Boot 默认禁止以强迫构造器注入和清晰边界。",
+      "labAnchor": "Bean 生命周期扩展链追踪 + 三级缓存 AOP 因果 + 构造器循环依赖边界。",
       "labPath": "labs/src/main/java/com/learn/s1/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "S1.1", "title": "Bean 生命周期全链与核心扩展点解剖", "mode": "visual", "status": "todo", "summary": "从 BeanDefinition 扫描到实例化、填充属性、BeanPostProcessor 前后置增强再到就绪的完整流转。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "S1.2", "title": "为什么解决循环依赖非要“三级缓存”", "mode": "evolution", "status": "todo", "summary": "两级缓存明明就能放半成品对象，为什么还要多折腾出第三级 ObjectFactory？答案全在 AOP 代理时机。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "S1.3", "title": "默认禁循环依赖与构造器注入边界", "mode": "surprise", "status": "todo", "summary": "为什么现代 Spring Boot 宁愿启动直接报错也要默认禁止循环依赖？实测构造器注入为什么连三级缓存也救不了。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "S2",
@@ -269,11 +353,17 @@
       "deps": ["S1"],
       "why": "Spring AOP 基于运行时外部代理而非修改字节码，一旦调用绕过代理对象（this 自调用/非 public/final），增强会静默消失无报错。",
       "core": "JDK Dynamic Proxy vs CGLIB 字节码子类代理、代理选择策略、this 自调用穿透、AOP 切面执行顺序。",
-      "tradeoff": "运行时代理零编译侵入，代价是自调用陷阱与多切面嵌套调试复杂；极端场景需显式拆 Bean 或 AopContext/注入自身。",
-      "labAnchor": "40 行 Boot 3 Demo 复现同类内部调用导致 @Async/@Transactional 静默失效，打印 getClass() 验明真身并修复。",
+      "tradeoff": "运行时代理零编译侵入，代价是自调用陷阱与多切面嵌套调试复杂；极端场景需显式拆 Bean 或注入自身。",
+      "labAnchor": "JDK Proxy vs CGLIB 对比 + this 自调用静默失效复现 + 多切面顺序边界。",
       "labPath": "labs/src/main/java/com/learn/s2/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "S2.1", "title": "JDK 动态代理 vs CGLIB 字节码子类生成真相", "mode": "visual", "status": "todo", "summary": "Spring 注入给你的 Service 根本不是原类！用 getClass() 验明真身并看清接口反射代理与继承增强差异。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "S2.2", "title": "@Transactional/@Async 同类自调用静默失效", "mode": "surprise", "status": "todo", "summary": "没有编译报错也没抛异常，为什么事务或异步注解突然像没写一样？走一遍 this 指针绕过代理的现场。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "S2.3", "title": "AOP 切面嵌套排序与代理失效正交解法", "mode": "evolution", "status": "todo", "summary": "当自定义日志/限流切面遇上 @Transactional 谁先执行？对比拆 Bean、注入自身与 AspectJ 权衡。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "S3",
@@ -282,13 +372,19 @@
       "status": "todo",
       "level": "L2",
       "deps": ["S2"],
-      "why": "不掌握 HTTP 请求穿过容器到 Controller 的完整层次，就会把鉴权、日志、异常捕获写错位置，出现异常没被全局拦截的诡异 Bug。",
-      "core": "Tomcat 线程池 → Servlet Filter Chain (Spring Security / JWT) → DispatcherServlet → HandlerInterceptor → ArgumentResolver → @RestControllerAdvice。",
-      "tradeoff": "Filter 离容器最近可拦所有请求但脱离 Spring MVC 异常体系；Interceptor 懂 Handler 元数据但晚于安全过滤链。",
-      "labAnchor": "极简 Boot 3 Web Demo 实测 Filter 与 Interceptor 洋葱执行顺序，复现 Filter 抛异常穿透 @RestControllerAdvice 并修复。",
+      "why": "不掌握 HTTP 请求穿过容器到 Controller 的完整层次，就会把鉴权、越权校验、异常捕获写错位置，出现越权或异常漏拦的严重缺陷。",
+      "core": "Tomcat 线程池 → Servlet Filter Chain (Spring Security / JWT) → 对象级权限隔离(IDOR) → DispatcherServlet → Interceptor → @RestControllerAdvice。",
+      "tradeoff": "Filter 离容器最近可拦所有请求但脱离 Spring MVC 异常体系；Interceptor 懂 Handler 元数据但晚于安全过滤链；业务数据归属鉴权必须深入服务/数据边界。",
+      "labAnchor": "请求洋葱模型追踪 + JWT 认证与多租户防越权 + Filter 异常穿透修复。",
       "labPath": "labs/src/main/java/com/learn/s3/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "S3.1", "title": "Tomcat 到 Controller 的洋葱全链路顺序", "mode": "visual", "status": "todo", "summary": "一次 HTTP 请求在进到你的 Controller 方法前，依次穿过 Tomcat、Filter、DispatcherServlet 和 Interceptor 的精确路径。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "S3.2", "title": "Spring Security Filter Chain、JWT 与对象级防越权（IDOR）", "mode": "evolution", "status": "todo", "summary": "JWT 验签通过只证明“你是谁”，不能防水平越权！厘清认证过滤链流转与多租户订单只能查自己数据的权限落点。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "S3.3", "title": "Filter 抛异常穿透 @RestControllerAdvice 盲区", "mode": "surprise", "status": "todo", "summary": "明明写了全局异常拦截返回统一 JSON，为何 Filter 里报错却直接吐出 Tomcat 默认 500 页面？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "S4",
@@ -300,10 +396,17 @@
       "why": "Spring 事务将数据库连接绑定在 ThreadLocal 中，任何事务内远程调用或嵌套 REQUIRES_NEW 都会将稀缺连接池瞬间锁死。",
       "core": "PlatformTransactionManager、ThreadLocal<Connection>、7 种传播行为（REQUIRED vs REQUIRES_NEW）、异常回滚坑、HikariCP 快速连接复用与池大小反直觉定律。",
       "tradeoff": "盲目调大连接池反而因 DB 上下文切换导致吞吐下跌；编程式 TransactionTemplate 比大粒度 @Transactional 更能缩小锁/连接持有时间。",
-      "labAnchor": "把 HikariCP maximum-pool-size 缩至 2，亲手复现 REQUIRES_NEW 并发连接池死锁超时 + 事务内 sleep 模拟慢 IO 拖垮全局。",
+      "labAnchor": "ThreadLocal 连接绑定 + REQUIRES_NEW 死锁 + 慢 IO 雪崩 + HikariCP 池大小定律。",
       "labPath": "labs/src/main/java/com/learn/s4/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "S4.1", "title": "ThreadLocal 连接绑定与默认异常不回滚坑", "mode": "visual", "status": "todo", "summary": "Spring 是怎么做到跨多个 DAO 方法共享同一个 DB 连接的？Checked 异常为何默认不回滚？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "S4.2", "title": "事务传播机制与 REQUIRES_NEW 缩池自锁死锁", "mode": "surprise", "status": "todo", "summary": "外层事务占着 1 个连接不放，内层 REQUIRES_NEW 又死等池里第 2 个连接——连接池一紧张自己把自己锁死！", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "S4.3", "title": "事务内慢 IO 拖垮全站与编程式事务收窄粒度", "mode": "evolution", "status": "todo", "summary": "在 @Transactional 里发 HTTP 请求为何引发雪崩？用 TransactionTemplate 精准压缩连接与行锁持有时长。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "S4.4", "title": "HikariCP 极速内核与连接池大小反直觉定律", "mode": "benchmark", "status": "todo", "summary": "数据库只有 8 核时把连接池配到 200 为何吞吐反而暴跌？理解 FastList、ConcurrentBag 与并发争用模型。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "S5",
@@ -312,13 +415,18 @@
       "status": "todo",
       "level": "L2",
       "deps": ["S1"],
-      "why": "现代企业将公共组件（限流/日志/加密）封装为 Starter，不懂 Boot 3 的条件决策链就无法定位“为什么我的配置没生效”。",
-      "core": "Spring Boot 3 AutoConfiguration.imports、@ConditionalOnClass/MissingBean/Property 决策顺序、@ConfigurationProperties 绑定与用户覆写机制。",
+      "why": "现代企业将公共组件（限流/日志/加密）封装为 Starter，不懂现代 Boot 的条件决策链就无法定位“为什么我的配置没生效”。",
+      "core": "AutoConfiguration.imports、@ConditionalOnClass/MissingBean/Property 决策顺序、@ConfigurationProperties 绑定与用户覆写机制。",
       "tradeoff": "过度隐式自动装配会隐藏依赖冲突；优秀 Starter 必须遵守“零配置开箱可用 + 任何 Bean 均可被业务一键覆盖”。",
-      "labAnchor": "30 行手建最小自动装配模块并接入 --debug ConditionEvaluationReport，验证默认装配与自定义 Bean 接管覆写。",
+      "labAnchor": "AutoConfiguration.imports + --debug 条件报告排障 + 可覆写 Starter 实战。",
       "labPath": "labs/src/main/java/com/learn/s5/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "S5.1", "title": "自动装配加载链（AutoConfiguration.imports）与 --debug 排障", "mode": "visual", "status": "todo", "summary": "一个 @SpringBootApplication 如何装入外部组件？对照 Boot 2 旧机制读懂 AutoConfiguration.imports 与 ConditionEvaluationReport 排错。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "S5.2", "title": "设计可被业务一键覆写的现代 Starter", "mode": "surprise", "status": "todo", "summary": "从零搭一个极简自动装配模块，掌握 @ConfigurationProperties 绑定与 @ConditionalOnMissingBean 生效顺序坑。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "S6",
@@ -330,10 +438,16 @@
       "why": "K8s 滚动发布与弹性扩缩容下，粗暴 kill 导致在途请求 502、数据半落盘；同时虚拟线程正重塑高并发 Web 容器选型。",
       "core": "spring.threads.virtual.enabled=true、Tomcat+VT vs WebFlux 选型、Actuator readiness/liveness 分离、Graceful Shutdown 排干在途请求、Spring AOT/GraalVM 权衡。",
       "tradeoff": "AOT 极大压缩启动与内存，但牺牲动态反射能力且构建极慢；普通长驻微服务开启虚拟线程 + 优雅停机 ROI 远高于强上 Native。",
-      "labAnchor": "Boot 3 接口模拟 3s 在途处理，发停机信号实测 immediate vs graceful 对比；并发压测开关虚拟线程吞吐变化。",
+      "labAnchor": "Tomcat 虚拟线程化选型 + SIGTERM 优雅停机实测 + Spring AOT/Native 取舍。",
       "labPath": "labs/src/main/java/com/learn/s6/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "S6.1", "title": "Tomcat 开启虚拟线程 vs WebFlux 架构选型", "mode": "benchmark", "status": "todo", "summary": "加一行配置就能让老 Servlet 扛高并发阻塞 IO，那响应式 WebFlux 还有什么不可替代的价值？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "S6.2", "title": "K8s 零损发布：探针分离与 SIGTERM 优雅停机", "mode": "surprise", "status": "todo", "summary": "滚动发布时为什么总有几笔请求 502 或事务半路被掐断？实测 immediate 与 graceful 停机保护在途请求。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "S6.3", "title": "Spring AOT 与 GraalVM Native Image 的真实账本", "mode": "evolution", "status": "todo", "summary": "启动 0.05 秒、内存砍半的诱惑背后，AOT 如何放弃动态反射与 JIT 峰值吞吐？什么业务才配用它？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "D1",
@@ -343,12 +457,19 @@
       "level": "L2",
       "deps": [],
       "why": "磁盘随机 IO 比内存慢数个量级，InnoDB 用 16KB 页与矮胖 B+ 树实现 3 次 IO 定位千万行，但坏主键与坏索引会瞬间摧毁这一红利。",
-      "core": "聚簇索引与二级索引回表、最左前缀、覆盖索引、ICP 索引下推、随机 UUID 主键导致页分裂与写放大、EXPLAIN ANALYZE 实测读法。",
+      "core": "聚簇索引与二级索引回表、最左前缀与优化器选型、覆盖索引、ICP 索引下推、随机 UUID 页分裂与有序分布式 ID 权衡。",
       "tradeoff": "每多建一个二级索引都在用写入放大和 Buffer Pool 空间换读性能；低区分度字段建索引甚至不如全表扫描。",
-      "labAnchor": "Docker MySQL 8 灌 10 万行表，用 EXPLAIN ANALYZE 实测回表 vs 覆盖索引、隐式转换失效及自增 vs UUID 写入页分裂耗时。",
+      "labAnchor": "16KB 页与聚簇索引 + 回表/覆盖/ICP + 最左前缀与优化器误判 + UUID 页分裂实测。",
       "labPath": "labs/src/main/java/com/learn/d1/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "D1.1", "title": "16KB 数据页与聚簇索引物理结构", "mode": "visual", "status": "todo", "summary": "为什么 3 层矮胖 B+ 树就能定位 2000 万行数据？看清页目录二分、槽位与聚簇主键存放全行数据的本质。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "D1.2", "title": "二级索引回表、覆盖索引与 ICP 索引下推", "mode": "benchmark", "status": "todo", "summary": "查完二级索引再回聚簇树翻找有多贵？用 EXPLAIN ANALYZE 实测覆盖索引与下推过滤带来的真实耗时差异。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "D1.3", "title": "最左前缀、索引静默失效与优化器选错索引", "mode": "surprise", "status": "todo", "summary": "建了联合索引为何走错路径或全表扫描？拆透范围阻断、隐式转换，以及统计信息过期导致优化器选错索引时的 ANALYZE/force index 权衡。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "D1.4", "title": "UUID 页分裂写放大与分布式有序 ID 权衡", "mode": "surprise", "status": "todo", "summary": "实测随机 UUID 主键如何把顺序写入拖成页分裂碎片地狱，并在末尾收口自增、UUIDv7 与雪花算法时钟回拨取舍。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "D2",
@@ -360,10 +481,16 @@
       "why": "读加锁会彻底堵死写吞吐，InnoDB 用 Undo 版本链 + ReadView 实现读写无阻塞并发，却也带来 RC/RR 与当前读/快照读的反直觉边界。",
       "core": "隐藏列 trx_id/roll_pointer、Undo 版本链与 Purge 堆积、RC（每语句生成）vs RR（首快照生成）ReadView 差异、快照读与当前读混用幻读。",
       "tradeoff": "长事务会阻止 Purge 线程清理旧 Undo 版本导致磁盘与查询扫描暴涨；大厂多选 RC 以大幅缩减间隙锁死锁概率。",
-      "labAnchor": "双连接并发脚本实操 RC vs RR 可见性反转 + 精准复现 RR 下快照读接 UPDATE 导致“幻读”瞬间现形。",
+      "labAnchor": "Undo 版本链可视化 + RC/RR ReadView 反转 + 快照读混用 UPDATE 幻读现形。",
       "labPath": "labs/src/main/java/com/learn/d2/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "D2.1", "title": "Undo Log 版本链与长事务 Purge 堆积灾难", "mode": "visual", "status": "todo", "summary": "一条记录被改十次后，旧快照是如何顺着 roll_pointer 时光倒流找回历史版本的？长事务为何拖垮磁盘和查询？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "D2.2", "title": "ReadView 四元组与 RC vs RR 可见性反转", "mode": "surprise", "status": "todo", "summary": "仅凭创建 ReadView 的时机差（每条 SELECT vs 事务首次 SELECT），RC 与 RR 就演化出截然不同的并发世界。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "D2.3", "title": "快照读混用当前读（UPDATE）导致幻读瞬间现形", "mode": "surprise", "status": "todo", "summary": "MySQL RR 到底有没有彻底解决幻读？亲手跑通“第一次查 0 行 → 自己 UPDATE 1 行 → 再查居然多出别人插的数据”。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "D3",
@@ -373,42 +500,66 @@
       "level": "L3",
       "deps": ["D1", "D2", "S4"],
       "why": "RR 隔离级别为了在当前读下堵住幻读引入了 Gap Lock / Next-Key Lock，锁住“不存在的区间”是线上高频并发死锁的第一元凶。",
-      "core": "Record Lock / Gap Lock / Next-Key Lock / 插入意向锁、无索引行锁退化全表扫描锁、SHOW ENGINE INNODB STATUS 死锁图谱解析。",
+      "core": "Record / Gap / Next-Key / 插入意向锁、全表扫描沿途加锁效应（非表锁升级）、SHOW ENGINE INNODB STATUS 死锁图谱解析。",
       "tradeoff": "RC 消除 Gap Lock 显著降低死锁但放弃区间防幻读；热点单行更新（如大商家账户余额）需拆行或异步化，不能硬扛行锁。",
-      "labAnchor": "双线程复现经典并发 Gap Lock 死锁，抓取 SHOW ENGINE INNODB STATUS 定位持锁/等锁链并改 1 行彻底消除。",
+      "labAnchor": "Record/Gap 区间锁 + Next-Key/插入意向锁互斥 + Gap Lock 死锁破案 + 全表扫描加锁实测。",
       "labPath": "labs/src/main/java/com/learn/d3/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "D3.1", "title": "Record Lock 与 Gap Lock：如何锁住不存在的区间", "mode": "visual", "status": "todo", "summary": "在 RR 隔离级别下执行当前读时，为什么还没插入数据的空白区间也会把别的事务堵死？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "D3.2", "title": "Next-Key Lock 退化规则与插入意向锁互斥真相", "mode": "visual", "status": "todo", "summary": "唯一索引等值、非唯一索引范围、不存在记录分别退化成什么锁？看懂插入意向锁与 Gap Lock 的微妙兼容矩阵。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "D3.3", "title": "并发 Gap Lock 死锁复现与 INNODB STATUS 破案", "mode": "surprise", "status": "todo", "summary": "两线程同时先查不存在记录再各自 INSERT，为什么必然死锁？精读死锁日志里的 holds/waiting 锁链。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "D3.4", "title": "全表扫描加锁效应（非表锁升级）、选 RC 边界与热点拆行", "mode": "evolution", "status": "todo", "summary": "InnoDB 不会把行锁升级成表锁！对比同一 UPDATE 加索引前后在 RR 与 RC 下究竟锁了哪些扫描记录和间隙，并拆解热点单行极限。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "D4",
       "domain": "storage",
-      "title": "WAL 持久化：Redo/Undo/Binlog 与 2PC",
+      "title": "WAL 持久化、主从复制与灾难恢复",
       "status": "todo",
       "level": "L3",
       "deps": ["D1", "D2"],
-      "why": "每次提交随机刷 16KB 脏页会打死磁盘 IOPS，WAL 先顺序写 Redo Log 换高吞吐；引入 Binlog 做主从复制后，又必须靠内部 2PC 保两份日志一致。",
-      "core": "WAL 顺序写、Buffer Pool 刷脏与 Checkpoint、Redo Log（物理）vs Binlog（逻辑）、内部两阶段提交、双 1 参数（1/1 vs 2/0）取舍。",
-      "tradeoff": "双 1 保障宕机零丢数据但受限于磁盘 fsync 延迟；降级刷盘换 5~10 倍写入 TPS，但宿主机掉电可能丢 1 秒数据。",
-      "labAnchor": "Docker MySQL 8 并发批量写入实测 innodb_flush_log_at_trx_commit = 1 vs 2 的 TPS 巨幅反差。",
+      "why": "每次提交随机刷 16KB 脏页会打死磁盘 IOPS，WAL 先顺序写 Redo 换吞吐；引入 Binlog 后既支撑主从高可用与延时 PITR 恢复，也带来 2PC 与主从延迟边界。",
+      "core": "WAL 顺序写、Redo vs Binlog 内部 2PC、双 1 参数取舍、Binlog 主从复制与延迟成因、误删点恢复与 RPO/RTO。",
+      "tradeoff": "双 1 与半同步保障零丢数但受限于网络/fsync 延迟；异步复制高吞吐但主节点崩溃可能丢最近未同步事务。",
+      "labAnchor": "WAL 顺序写 + 内部 2PC + 双 1 压测 + Binlog 主从复制延迟 + 误删 PITR 恢复推演。",
       "labPath": "labs/src/main/java/com/learn/d4/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "D4.1", "title": "Buffer Pool 脏页、Checkpoint 与 WAL 顺序写提速", "mode": "visual", "status": "todo", "summary": "为什么直接刷 16KB 数据页会拖垮磁盘，先追加写 Redo Log 却能抗高并发？厘清断电恢复的 LSN 边界。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "D4.2", "title": "物理 Redo 与逻辑 Binlog 的内部两阶段提交", "mode": "evolution", "status": "todo", "summary": "先写 Redo 还是先写 Binlog 都会在中间宕机时主从分裂！看懂 Prepare → Write Binlog → Commit 三步 2PC。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "D4.3", "title": "双 1 参数（1/1 vs 2/0）写入吞吐与丢数权衡", "mode": "benchmark", "status": "todo", "summary": "实测 flush_log_at_trx_commit=1 与 2 的巨大 TPS 反差，并明确什么业务绝不能降双 1。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "D4.4", "title": "Binlog 主从复制链路（GTID/半同步）与主从延迟成因", "mode": "visual", "status": "todo", "summary": "连起 A3 读写分离的底层依赖：看懂 IO Thread → Relay Log → SQL 并行回放、异步 vs 半同步以及大事务为何引爆从库延迟。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "D4.5", "title": "误操作灾难恢复：备份 + Binlog 点恢复与 RPO/RTO", "mode": "surprise", "status": "todo", "summary": "线上把表误删了怎么办？给出全量备份与 Binlog 现场，推演时间点/GTID 恢复选择、后续写入损失（RPO）与恢复时长（RTO）。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "D5",
       "domain": "storage",
-      "title": "Redis 7 单线程内核、多路复用与编码跃迁",
+      "title": "Redis 内核、持久化与高可用复制",
       "status": "todo",
       "level": "L2",
       "deps": ["C1", "J6"],
-      "why": "纯内存 + epoll 事件循环消除了锁与上下文切换，让单核跑出十万 QPS；但也意味着任何单条 O(N) 慢命令或大 Key 会阻塞所有客户端。",
-      "core": "Reactor 单线程执行模型、Redis 6/7 多线程仅限网络 IO 解析、Listpack/SkipList/Intset 紧凑编码跃迁、惰性+定期过期与淘汰策略、RDB/AOF。",
-      "tradeoff": "紧凑结构省内存但超阈值自动退化为指针密集结构内存翻倍；全内存换微秒延迟，但大 Key 同步 DEL 会直接卡死整库。",
-      "labAnchor": "Docker Redis 7 用 OBJECT ENCODING 观测 Listpack→Hashtable 阈值跃迁 + 对比大 Key DEL vs UNLINK 的卡顿反差。",
+      "why": "纯内存 + epoll 事件循环消除了锁与上下文切换，但单条慢命令、编码跃迁、COW 抖动及主从异步复制会直接击穿高并发和分布式锁假设。",
+      "core": "epoll 与 Reactor 多线程 IO、紧凑编码跃迁、大 Key DEL vs UNLINK、过期与淘汰策略、RDB/AOF 持久化、主从复制/Sentinel 脑裂与 Cluster Slot。",
+      "tradeoff": "紧凑结构省内存但超阈值翻倍；异步主从保低延迟写吞吐，代价是故障切换可能丢最近已确认写（直接影响 M2 分布式锁）。",
+      "labAnchor": "epoll Reactor + 编码跃迁 + DEL/UNLINK + 淘汰实测 + 持久化边界 + 复制/Cluster 推演。",
       "labPath": "labs/src/main/java/com/learn/d5/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "D5.1", "title": "epoll 多路复用底座、Reactor 与多线程 IO 边界", "mode": "visual", "status": "todo", "summary": "全图首次完整拆透 epoll 多路复用，再结合 C1 缓存亲和性看懂为何命令执行死守单核、网络解析却可多线程。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "D5.2", "title": "Listpack / SkipList / Hashtable 内存编码跃迁", "mode": "surprise", "status": "todo", "summary": "同样存 512 个字段和 513 个字段，用 OBJECT ENCODING 亲眼看见底层数据结构突然切换与内存翻倍。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "D5.3", "title": "大 Key 阻塞隐患与 DEL vs UNLINK 异步释放", "mode": "benchmark", "status": "todo", "summary": "删一个大 Key 为何触发全库超时？实测阻塞释放与后台异步释放延迟，并理清 O(N) 慢命令排查。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "D5.4", "title": "惰性/定期过期与 LRU/LFU 内存满淘汰策略", "mode": "benchmark", "status": "todo", "summary": "内存打满之后 Redis 究竟淘汰谁？实测惰性删除局限与 allkeys-lru / volatile-lfu 应对热点突发差异。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "D5.5", "title": "持久化恢复边界：RDB fork COW 抖动与 Multi-Part AOF", "mode": "evolution", "status": "todo", "summary": "进程重启后数据能恢复到哪一秒？拆解 bgsave copy-on-write 内存翻倍毛刺及 Redis 7 多段 AOF 演进。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "D5.6", "title": "主从异步复制丢数据、Sentinel 脑裂与 Cluster Slot", "mode": "surprise", "status": "todo", "summary": "连起 M2 分布式锁与 D6 缓存分片：看清全量 RDB 同步风暴、主从切换丢锁与脑裂窗口，以及 16384 Slot 多键限制。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "D6",
@@ -418,12 +569,19 @@
       "level": "L3",
       "deps": ["D2", "D5"],
       "why": "只要引入第二份数据副本，绝对强一致就与高吞吐互斥；高并发下缓存失效引发的惊群回源足以在 1 秒内打穿数据库。",
-      "core": "Cache-Aside 为何先更 DB 再删缓存（及极端并发仍脏读时序）、穿透/雪崩/击穿、SingleFlight 合并回源、Hot Key 多级缓存、Binlog 异步失效。",
-      "tradeoff": "延迟双删治标不治本；分布式强一致读需串行化或放弃缓存，99% 业务选择“先更库再删缓存 + 短 TTL/异步订阅兜底”。",
-      "labAnchor": "并发 500 请求模拟热点 Key 过期击穿打垮模拟 DB，加入 SingleFlight / 互斥重建看 DB 查询次数从 500 骤降至 1。",
+      "core": "Cache-Aside 并发脏读时序、穿透（布隆过滤器）/雪崩/击穿、SingleFlight 合并回源、多级本地缓存与 Binlog 异步失效。",
+      "tradeoff": "延迟双删治标不治本；多级本地缓存抗住超高并发热点，但带来各 JVM 节点短时陈旧数据窗口。",
+      "labAnchor": "Cache-Aside 并发脏读时序 + 穿透布隆/雪崩/击穿 + SingleFlight 合并回源 + 多级陈旧治理。",
       "labPath": "labs/src/main/java/com/learn/d6/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "D6.1", "title": "Cache-Aside 先更库再删缓存的并发脏读时序", "mode": "visual", "status": "todo", "summary": "为什么是更新 DB 后“删缓存”而不是“更新缓存”？在并发时空交错图里，那千分之一的概率到底怎么产生脏数据？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "D6.2", "title": "穿透（布隆过滤器）、雪崩与热点 Key 击穿现场", "mode": "surprise", "status": "todo", "summary": "区分这三种完全不同成因的事故，用布隆过滤器拦截不存在 Key，并模拟 500 并发热点过期击穿打垮 DB。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "D6.3", "title": "SingleFlight 互斥合并回源（500 并发压成 1 次）", "mode": "benchmark", "status": "todo", "summary": "只关注单飞合并本身：在热点失效瞬间把 500 个回源查询折叠为 1 次 DB 请求再共享结果，验证 DB QPS 断崖回落。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "D6.4", "title": "多级本地缓存与 Binlog 异步失效的陈旧一致性终局", "mode": "evolution", "status": "todo", "summary": "当单个 Redis 分片也扛不住热点读、引入 JVM 本地缓存后，如何用短 TTL + Binlog/广播失效控制陈旧窗口？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "M1",
@@ -433,12 +591,19 @@
       "level": "L3",
       "deps": ["J3", "D4"],
       "why": "跨机器没有共享内存也没有绝对同步时钟，一次 10 秒的 Full GC 停顿在网络视角下完全等价于节点死亡与网络分区。",
-      "core": "Partial Failure、NTP 时钟回拨、GC STW 致租约失效脑裂、CAP 精确边界与 PACELC、Raft Leader 选举与多数派法定人数（Quorum）直觉。",
+      "core": "Partial Failure、NTP 时钟回拨、GC STW 致租约失效脑裂、CAP/PACELC、Raft 多数派与 KRaft、Fencing Token。",
       "tradeoff": "CP 牺牲分区期可用性保数据不分裂；AP 保写入可用但必须承受冲突合并或短暂脏读代价。",
-      "labAnchor": "极简本地模拟器复现“旧主遭遇长 GC 停顿→租约过期→新主上任→旧主苏醒覆写数据”脑裂，引入递增 Fencing Token 拦截。",
+      "labAnchor": "部分失败与时钟陷阱 + CAP/PACELC + Raft/KRaft 多数派 + GC 假死脑裂 Fencing Token。",
       "labPath": "labs/src/main/java/com/learn/m1/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "M1.1", "title": "Partial Failure、时钟陷阱与 GC 假死等价分区", "mode": "visual", "status": "todo", "summary": "单机要么全成功要么全挂，分布式里“消息没回”究竟意味着超时、丢包还是对方发生 10 秒 Full GC？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "M1.2", "title": "CAP 精确边界与正常期 PACELC 延迟权衡", "mode": "evolution", "status": "todo", "summary": "纠正常见 CAP 误区：正常没分区时不是二选一而是 PACELC 延迟与一致性权衡，如何映射到具体中间件？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "M1.3", "title": "Raft 共识直觉：多数派 Quorum、Term 与 Kafka KRaft", "mode": "visual", "status": "todo", "summary": "没有上帝视角协调者，集群怎么通过多数派投票与随机退避选出唯一 Leader 并保日志不丢？（顺接 Kafka KRaft 实景）", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "M1.4", "title": "租约脑裂旧主覆写与递增 Fencing Token 拦截", "mode": "surprise", "status": "todo", "summary": "复现旧主经历长 STW 苏醒后仍误以为自己持有租约覆写存储，引入单调递增令牌彻底封死。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "M2",
@@ -450,10 +615,16 @@
       "why": "手写 SET NX PX 存在误删他人锁、业务超 TTL 锁提前释放、Redis 主从异步复制丢锁三大死穴，把锁当银弹极易引发资损。",
       "core": "Lua 原子释放校验、Watchdog 自动续期边界、Redlock 争议核心（异步模型与 GC 停顿）、效率锁 vs 正确性锁（必须落存储层版本校验）。",
       "tradeoff": "Redis 锁适合防重复计算（效率型）；涉及资金/库存强正确性必须依赖数据库乐观锁版本号或唯一索引兜底。",
-      "labAnchor": "复现业务耗时超锁 TTL 导致两个并发线程同时扣库存，改造为 Watchdog + 存储层 Fencing Version 彻底封死。",
+      "labAnchor": "SET NX 漏洞复现 + Watchdog 与 Redlock 争议 + 存储层版本校验兜底。",
       "labPath": "labs/src/main/java/com/learn/m2/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "M2.1", "title": "手写 SET NX PX 的误删锁与超 TTL 双写死穴", "mode": "surprise", "status": "todo", "summary": "哪怕加了 TTL 和 Lua 原子解锁，只要业务执行偶发慢过 TTL，照样出现两个节点同时扣库存。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "M2.2", "title": "Watchdog 自动续期机制与 Redlock 异步争议", "mode": "evolution", "status": "todo", "summary": "Redisson 看门狗如何防止正常业务超 TTL？Martin Kleppmann 为什么又质疑多机 Redlock 仍防不住进程暂停？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "M2.3", "title": "效率锁 vs 正确性锁：存储层乐观版本号终极兜底", "mode": "visual", "status": "todo", "summary": "厘清工程分界：Redis 锁用来挡大部分并发减少无效开销，但资金/库存正确性必须靠 DB version/唯一键兜底。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "M3",
@@ -463,12 +634,19 @@
       "level": "L3",
       "deps": ["D4", "M1"],
       "why": "传统代理型 MQ 维护每条消息状态开销大，Kafka 回归分布式提交日志模型，利用顺序写 + PageCache + sendfile 零拷贝扛住百万级吞吐。",
-      "core": "Topic/Partition/Segment 顺序写与零拷贝、acks=0/1/all + min.insync.replicas、ISR 与 HW、Consumer Group Rebalance 风暴、分区有序与消费积压治理。",
-      "tradeoff": "高吞吐靠批处理（linger.ms/batch.size）和异步刷盘换来，代价是单条延迟上升及消费端必须自己扛重复投递与 Rebalance。",
-      "labAnchor": "Docker Kafka 实测同步单发 vs 批量异步吞吐数量级差异 + 消费超 max.poll.interval.ms 复现 Rebalance 震荡与重复消费。",
+      "core": "Partition/Segment 与零拷贝、Producer 批处理与有序性、acks/ISR/HW 防丢、Consumer 位移与事务提交窗口、Rebalance 与 KIP-848 及 DLQ。",
+      "tradeoff": "高吞吐靠批处理和异步刷盘换来，代价是单条延迟上升及消费端必须扛住重复投递与失败死信治理。",
+      "labAnchor": "顺序写与零拷贝 + 批处理有序边界 + acks/ISR + 位移提交窗口与 Rebalance/KIP-848。",
       "labPath": "labs/src/main/java/com/learn/m3/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "M3.1", "title": "Kafka 提交日志、PageCache 与 sendfile 零拷贝", "mode": "visual", "status": "todo", "summary": "连着 D4 WAL 看透：Kafka 凭什么绕过 JVM 堆把磁盘吞吐压榨到网卡极限？看懂分区 Segment 与零拷贝路径。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "M3.2", "title": "Producer 批量压缩吞吐与分区严格有序边界", "mode": "benchmark", "status": "todo", "summary": "实测单发与批量异步吞吐数量级差异，并理清重试乱序（max.in.flight.requests）与幂等生产者如何保局部有序。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "M3.3", "title": "acks / min.insync.replicas / ISR 与高水位 HW 防丢数", "mode": "evolution", "status": "todo", "summary": "为什么配了 acks=all 却没配 min.insync.replicas 照样丢消息？看懂 ISR 集合与 HW 木桶短板机制。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "M3.4", "title": "offset 提交窗口、毒丸 DLQ 与 Rebalance（含 KIP-848）", "mode": "surprise", "status": "todo", "summary": "拆透先提交位移 vs 先提交 DB 的宕机丢失/重复窗口、毒丸消息进 DLQ 止血，并对比经典 Rebalance 风暴与 Kafka 4.x KIP-848 演进。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "M4",
@@ -480,10 +658,16 @@
       "why": "网络调用超时只代表“结果未知”，重试是常态，At-Least-Once 必然导致重复请求；而无脑同步重试在下游抖动时会放大流量 10 倍引发重试风暴。",
       "core": "幂等键 + 唯一索引/状态机 CAS、乐观锁防乱序覆写、指数退避（Exponential Backoff）+ 随机抖动（Full Jitter）、重试预算（Retry Budget）。",
       "tradeoff": "幂等表带来额外存储与索引写入开销；过长退避增加用户等待，但无 Jitter 齐步重试会瞬间打死正在恢复的下游。",
-      "labAnchor": "模拟下游 30% 假超时，复现重复扣款与同步重试引发的请求数雪崩；引入状态机防重 + Backoff+Jitter 立即止血。",
+      "labAnchor": "幂等键与状态机 CAS + 同步重试放大雪崩复现 + Backoff+Jitter 止血。",
       "labPath": "labs/src/main/java/com/learn/m4/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "M4.1", "title": "网络超时未知性、幂等键与状态机防重", "mode": "visual", "status": "todo", "summary": "调用超时时对方其实可能已经成功了！为什么必须靠唯一索引和状态机单向跃迁防重与防乱序覆写？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "M4.2", "title": "假超时下的同步重试放大与雪崩风暴", "mode": "surprise", "status": "todo", "summary": "下游偶发抖动 30%，3 层微服务每层默认重试 3 次，流量是如何瞬间暴涨 27 倍把服务彻底打死的？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "M4.3", "title": "指数退避、Full Jitter 与重试预算止血", "mode": "benchmark", "status": "todo", "summary": "为什么固定间隔甚至单纯指数退避还是会让下游被“齐步走”再次击倒？引入随机抖动与 Retry Budget 止血。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "M5",
@@ -495,10 +679,16 @@
       "why": "跨服务写库再发 Kafka 无法原子化，任何一步崩盘都造成状态分裂；强一致 XA/2PC 跨网络长时间锁死 DB 资源导致吞吐崩塌。",
       "core": "2PC/XA 阻塞缺陷、Transactional Outbox（本地消息表+CDC/轮询）、TCC 预留资源、Saga 正向补偿与防悬挂/空回滚、最终一致性对账兜底。",
       "tradeoff": "Outbox 彻底消除分布式锁并保高吞吐，代价是业务必须容忍毫秒~秒级最终一致与下游幂等消费。",
-      "labAnchor": "复现“订单写库成功但发 Kafka 瞬间抛异常”的数据分裂现场，改造成本地 Outbox 表同一事务落盘 + 异步中继投递闭环。",
+      "labAnchor": "2PC 阻塞缺陷 + Transactional Outbox 闭环 + TCC/Saga 补偿边界。",
       "labPath": "labs/src/main/java/com/learn/m5/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "M5.1", "title": "写库+发消息分裂现场与 XA/2PC 阻塞困境", "mode": "evolution", "status": "todo", "summary": "先发 Kafka 还是先提交事务都会因为崩在中间两步造成资金/订单撕裂；传统 XA 2PC 又为何被高并发淘汰？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "M5.2", "title": "Transactional Outbox（本地消息表）闭环实践", "mode": "surprise", "status": "todo", "summary": "借同一个本地 DB 事务原子落盘业务与事件记录，再由异步中继 + 幂等消费实现高吞吐最终一致。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "M5.3", "title": "TCC 与 Saga 补偿模型及空回滚/防悬挂边界", "mode": "visual", "status": "todo", "summary": "跨多个独立微服务的长链路如何回滚？拆解 TCC 资源预留与 Saga 逆向补偿中“先收到撤回后收到执行”的悬挂坑。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "A1",
@@ -510,10 +700,16 @@
       "why": "系统进入过载区间后，延迟飙升会激发上游重试形成雪崩正反馈；一个不重要的慢下游足以耗尽整个服务的 Tomcat 线程拖垮核心交易。",
       "core": "令牌桶/滑动窗口限流、Resilience4j 熔断器状态机（Closed/Open/Half-Open）、舱壁隔离（信号量/独立线程池）、有损降级原则。",
       "tradeoff": "限流和快速失败会主动拒掉部分边缘请求，换取核心链路在 10 倍洪峰下仍保持低延迟存活（保命优于全死）。",
-      "labAnchor": "Boot 3 服务模拟非核心推荐下游延迟突增至 3s 拖死核心下单接口；加入舱壁隔离 + 熔断后，核心接口 QPS 纹丝不动。",
+      "labAnchor": "限流算法与分布式边界 + 熔断状态机 + 舱壁隔离阻断级联雪崩。",
       "labPath": "labs/src/main/java/com/learn/a1/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "A1.1", "title": "令牌桶、滑动窗口限流与分布式限流边界", "mode": "visual", "status": "todo", "summary": "为什么固定窗口在边界处会漏过 2 倍突发流量？对比令牌桶削峰能力与 Redis+Lua 集群限流热键折中。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "A1.2", "title": "Resilience4j 熔断器三态流转与半开自恢复", "mode": "evolution", "status": "todo", "summary": "下游已经挂了还要每次硬等 3 秒超时吗？看懂 Closed → Open 快速失败 → Half-Open 探针放行的精密状态机。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "A1.3", "title": "舱壁隔离（信号量 vs 独立线程池）阻断慢下游拖垮全站", "mode": "benchmark", "status": "todo", "summary": "非核心推荐接口卡顿 3 秒如何拖死核心下单？加舱壁隔离后在压测下看着核心接口 QPS 纹丝不动。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "A2",
@@ -523,12 +719,18 @@
       "level": "L4",
       "deps": ["C5", "S3", "A1"],
       "why": "微服务的上游超时小于下游超时会产生大量无用僵尸计算；没有统一的 Trace/Span 上下文传播，跨 HTTP/线程/Kafka 排障如同盲人摸象。",
-      "core": "全链路超时倒计时预算（Deadline Propagation）、RED/USE 黄金指标、OpenTelemetry TraceId/Span 跨线程与 MQ 传播。",
+      "core": "全链路超时倒计时预算（Deadline Propagation）、OpenTelemetry TraceId/Span 跨线程与 MQ 传播、头部/尾部采样成本权衡。",
       "tradeoff": "100% 全量链路采样在高 QPS 下存储与序列化开销巨大，生产通常采用“尾部采样（只全采慢请求与报错）+ 低比例头部采样”。",
-      "labAnchor": "3 跳极简服务调用链注入随机慢节点与超时错配，接入 OTel 输出 Span 瀑布图 10 秒锁定真凶并校准超时预算。",
+      "labAnchor": "超时倒挂僵尸计算 + OTel 跨线程/Kafka 传播 + 头部 vs 尾部采样权衡。",
       "labPath": "labs/src/main/java/com/learn/a2/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "A2.1", "title": "多级超时错配僵尸计算与 Deadline 预算传递", "mode": "surprise", "status": "todo", "summary": "网关设 2 秒超时而下游服务却配了 5 秒，结果客户端早报错了下游还在拼命写库扣费！引入全链路剩余时间预算。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "A2.2", "title": "OTel Trace/Span 跨 HTTP、线程池与 Kafka 传播", "mode": "visual", "status": "todo", "summary": "结合 C5 上下文逃逸，打通 TraceId 跨异步调用与消息队列不丢失、不串号的完整调用瀑布图。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "A2.3", "title": "头部采样 vs 尾部采样：全链路观测成本权衡", "mode": "evolution", "status": "todo", "summary": "为什么明明发生了慢请求却查不到 trace？理清头部随机丢弃盲区与尾部采样靠内存缓存整条链路再裁决的代价。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "A3",
@@ -536,14 +738,21 @@
       "title": "存储扩展边界与老系统无损演进",
       "status": "todo",
       "level": "L4",
-      "deps": ["D1", "D6", "M5"],
-      "why": "P7 不仅设计绿地系统，更要在业务不停机下重构老旧单体；过早分库分表是万恶之源，必须掌握渐进式扩展路径与无损切流方法论。",
-      "core": "扩展阶梯（索引→缓存→读写分离延迟坑→冷热归档→分区→何时绝不分表）、深分页优化、绞杀者模式（Strangler Fig）、双写比对与灰度切流回滚。",
-      "tradeoff": "分片换取单库写入天花板突破，但永久丧失跨片 JOIN、本地事务与任意排序能力；双写迁移增加短期代码复杂度换取零停机回退安全。",
-      "labAnchor": "实测 LIMIT 1000000,20 耗时雪崩，改 1 行游标/延迟关联降至毫秒级 + 基于你老项目背景的老系统无损迁移方案答辩。",
+      "deps": ["D1", "D4", "D6", "M5"],
+      "why": "P7 不仅设计绿地系统，更要在业务不停机下升级和重构老旧 JDK 8 单体；过早分库分表是万恶之源，必须掌握渐进式扩展与可证明兼容的演进方法。",
+      "core": "扩展阶梯（索引→缓存→读写分离→归档→分区→绝不过早分表）、深分页优化、绞杀者双写灰度、JDK 8 老模块跨代升级回归证明。",
+      "tradeoff": "分片永久丧失跨片 JOIN 与本地事务；双写与契约回归增加短期工程投入，换取不停机演进与秒级回退安全。",
+      "labAnchor": "扩展阶梯与分片红线 + 深分页百万行手术 + 老模块跨代升级兼容证明 + 绞杀者双写切流。",
       "labPath": "labs/src/main/java/com/learn/a3/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "A3.1", "title": "存储扩展阶梯与“绝不过早分库分表”红线", "mode": "evolution", "status": "todo", "summary": "接续 D4.4 复制延迟认知，盘清“索引 → 缓存 → 读写分离 → 冷热归档 → 分区 → 分片”每步的边界与隐性成本。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "A3.2", "title": "深分页 LIMIT 1000000 雪崩与游标/延迟关联手术", "mode": "benchmark", "status": "todo", "summary": "为什么翻到第 5 万页时 SQL 突然卡死几秒？用覆盖索引延迟关联或游标把百万深分页压回毫秒级。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "A3.3", "title": "老系统跨代升级：依赖排雷、Jakarta 迁移与契约回归", "mode": "surprise", "status": "todo", "summary": "直击你的 JDK 8 老旧多模块现状：排查不兼容传递依赖、javax→jakarta 迁移并用接口契约测试证明行为完全兼容。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "A3.4", "title": "老单体无损演进：绞杀者模式、双写比对与灰度回滚", "mode": "visual", "status": "todo", "summary": "如何在不停机、随时可秒级切回老系统的前提下，把核心模块一步步从老旧单体里绞杀剥离出来？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "A4",
@@ -552,28 +761,40 @@
       "status": "todo",
       "level": "L4",
       "deps": ["J5", "S6", "A1"],
-      "why": "拍脑袋定机器数和线程池大小不是架构师；用数字量化 QPS 峰值、延迟预算、尾延迟放大效应和错误预算，才能在扩容与成本间做理性拍板。",
-      "core": "Little's Law (L = λW) 推导并发/连接数上限、P99 尾延迟多跳放大、SLI/SLO/Error Budget、吞吐-延迟拐点（Knee of Curve）与水位预留（Headroom）。",
+      "why": "拍脑袋定机器数和线程池大小不是架构师；用数字量化稳态并发占用、拐点饱和度、尾延迟放大和错误预算，才能在扩容与成本间理性拍板。",
+      "core": "Little's Law (L = λW) 稳态平均占用、阶梯压测拐点定池上限、P99 尾延迟多跳放大、SLI/SLO/Error Budget。",
       "tradeoff": "每多保一个 9（99.9%→99.99%）架构与运维成本呈指数跃升；无错误预算约束会导致业务迭代与系统稳定性陷入无休止扯皮。",
-      "labAnchor": "用压测脚本向可控服务阶梯加压绘制吞吐-P99 拐点曲线，用实测数据精确验证 L = λW 并推导出最优并发保护阈值。",
+      "labAnchor": "Little's Law 稳态基线 + 压测拐点定上限 + 多跳尾延迟放大与 SLO。",
       "labPath": "labs/src/main/java/com/learn/a4/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "A4.1", "title": "Little's Law（L = λW）量化稳态平均并发与容量基准", "mode": "visual", "status": "todo", "summary": "用入流速率 λ 与平均耗时 W 算出稳态平均在途占用（如 1000 QPS × 20ms ≈ 20 个平均活跃连接），并认清为何单靠均值不能直接定最大池上限。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "A4.2", "title": "阶梯压测定位吞吐-P99 拐点曲线并反推保护上限", "mode": "benchmark", "status": "todo", "summary": "为什么 CPU 还没到 100% 延迟就已经呈指数起飞？结合 A4.1 平均基准与阶梯压测拐点（Knee of Curve）拍板连接池/并发保护阈值。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "A4.3", "title": "多跳 P99 尾延迟放大效应与 SLO/错误预算治理", "mode": "evolution", "status": "todo", "summary": "1 次请求扇出调 10 个 99% 达标接口后，整体达标率为何跌破 91%？如何用错误预算平衡需求发布与稳定性？", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "A5",
       "domain": "architecture",
-      "title": "【终局关】全链路高并发压测调优实战",
+      "title": "【终局关】端到端性能排障与压测调优实战",
       "status": "todo",
       "level": "L4",
       "deps": ["J5", "S4", "D6", "M5", "A1", "A4"],
-      "why": "单点知识不等于系统掌控力。真实线上瓶颈往往多因叠加，必须用“观测→假设→单点手术→复测”科学闭环逐层打通全链路。",
-      "core": "端到端性能闭环：用 JFR 火焰图 + EXPLAIN ANALYZE + Hikari/Redis 指标逐一剥离慢 SQL、缓存击穿、锁竞争、连接池打满与 GC 抖动。",
-      "tradeoff": "每次优化只动一处并复测，警惕局部最优把瓶颈推给下游（如调大服务并发却瞬间打爆 MySQL CPU）。",
-      "labAnchor": "接手埋有 5 类暗坑的极简 Spring Boot 3 交易核心，在真实压测下将其从 ~200 QPS 逐关手术优化至 5000+ QPS 收官。",
+      "why": "单点知识不等于端到端排障掌控力。真实线上瓶颈往往多因叠加，必须用“观测→假设→单点手术→正确性校验与复测”科学闭环逐层打通全链路。",
+      "core": "RED/USE 黄金指标 + JFR 火焰图 + EXPLAIN ANALYZE 定位慢 SQL、缓存击穿、锁竞争、连接池打满与 GC 抖动，确保优化后数据依然正确。",
+      "tradeoff": "每次优化只动一处并复测，警惕局部最优把瓶颈推给下游（如调大服务并发却瞬间打爆 MySQL CPU），绝不以牺牲账务/库存正确性换 QPS。",
+      "labAnchor": "接手埋有 5 类暗坑的极简交易核心，在相同负载下定位瓶颈、逐点手术且验证订单正确性（参考基线 200 → 5000+ QPS）。",
       "labPath": "labs/src/main/java/com/learn/a5/",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "synthesis": { "status": "todo", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+      "units": [
+        { "id": "A5.1", "title": "端到端黑盒诊断：RED/USE 指标 + JFR + EXPLAIN 抓真凶", "mode": "visual", "status": "todo", "summary": "面对叠加了慢 SQL、缓存击穿、连接池、锁竞争与 GC 抖动的慢服务，用 RED/USE 黄金指标结合 JFR 与执行计划层层二分定位。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "A5.2", "title": "单点手术闭环：逐层调优、P99 对比与业务正确性校验", "mode": "benchmark", "status": "todo", "summary": "每次只改一处瓶颈并对比吞吐与 P99（参考基线 ~200→5000+ QPS），同时必须运行订单/库存一致性校验确保高并发下数据零错。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null },
+        { "id": "A5.3", "title": "瓶颈迁移推演与生产高可用防线总验收", "mode": "evolution", "status": "todo", "summary": "终局复盘：论证每步优化如何把瓶颈推向下一层并配置兜底防线，为后续解锁微服务/搜索/Netty/AI DLC 筑牢底座。", "labFile": "", "visualFile": "", "noteFile": "", "chatFile": "", "essence": "", "masteredAt": null }
+      ]
     },
     {
       "id": "EXP1",
@@ -588,7 +809,8 @@
       "labAnchor": "地基 34 节点通关后按需解锁。",
       "labPath": "",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "units": []
     },
     {
       "id": "EXP2",
@@ -603,7 +825,8 @@
       "labAnchor": "地基 34 节点通关后按需解锁。",
       "labPath": "",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "units": []
     },
     {
       "id": "EXP3",
@@ -618,7 +841,8 @@
       "labAnchor": "地基 34 节点通关后按需解锁。",
       "labPath": "",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "units": []
     },
     {
       "id": "EXP4",
@@ -633,7 +857,8 @@
       "labAnchor": "地基 34 节点通关后按需解锁。",
       "labPath": "",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "units": []
     },
     {
       "id": "EXP5",
@@ -648,17 +873,22 @@
       "labAnchor": "地基 34 节点通关后按需解锁。",
       "labPath": "",
       "essence": "",
-      "masteredAt": null
+      "masteredAt": null,
+      "units": []
     }
   ],
   "crossEdges": [
+    { "from": "C3", "to": "J2", "label": "Mark Word 锁状态位 → JVM 对象头与对齐填充" },
     { "from": "C1", "to": "D5", "label": "单核缓存亲和性 → Redis 单线程高吞吐本质" },
+    { "from": "C2", "to": "M2", "label": "CAS 原子原语 → 分布式锁存储层乐观版本号兜底" },
     { "from": "C4", "to": "S4", "label": "池化反压 → HikariCP 连接池生死线" },
     { "from": "C5", "to": "S4", "label": "ThreadLocal 绑定 → Spring 事务传播边界" },
     { "from": "C5", "to": "A2", "label": "跨线程逃逸 → 全链路 TraceId 上下文传递" },
     { "from": "C4", "to": "A1", "label": "独立池边界 → 舱壁隔离阻断级联雪崩" },
+    { "from": "J1", "to": "S2", "label": "动态代理生成与 Metaspace → Spring AOP 代理真身" },
     { "from": "J3", "to": "M1", "label": "GC STW 停顿 → 分布式视角下的节点假死与脑裂" },
     { "from": "D4", "to": "M3", "label": "WAL 顺序追加写 → Kafka 百万吞吐底层同源" },
+    { "from": "D4", "to": "A3", "label": "Binlog 主从复制延迟 → 读写分离读不到刚写入数据" },
     { "from": "D3", "to": "M4", "label": "行锁/唯一约束 → 分布式幂等防重最终防线" },
     { "from": "D6", "to": "M5", "label": "副本一致性难题 → Outbox/Binlog 最终一致" }
   ]

@@ -181,3 +181,42 @@ loading_policy: lazy-load-only (do NOT auto-inject on routine node sessions; rea
 - **Calibrated Whiteboard Defense**: Keep `p8-defense` rigor and one-line essence, reframed as a collaborative whiteboard synthesis calibrated strictly to `L1~L4` level.
 - **Explicit Gemini Routing & Context Hygiene**: Locked concrete Gemini model tiers (`Gemini 4 Hydrogen / Carbon / Neon / Flash`) and thinking levels into `AGENTS.md` with a strict ban on downgrading teaching/lab subagents to `flash`/`flash_lite`; removed superseded `docs/references/arcs/` (already absorbed into `graph.json`) while retaining `design-decisions-qa.*.md` as lazy-only ADR records excluded from routine sessions.
 - **Obsidian Dual-Note Archiving**: Added `notes/` vault directory and `scripts/export-chat.ps1` so `commit-node` generates both a structured Obsidian summary note (`<ID>-<title>.md`) and a cleaned full Q&A chat transcript (`<ID>-<title>-chat.md`) with YAML frontmatter, callouts, and `[[wikilinks]]`, while isolating `notes/` from routine new-node sessions to avoid context pollution.
+
+
+---
+
+## 4. v3.0 Unit-Centric & Anti-Template Architecture (2026-11-28)
+
+### Live Dry-Run Findings (`C1-teaching-record-20261128.md`)
+1. **Wall-of-text monologue**: Even after removing char limits, `start-node` dumped the entire unit explanation, diagram, and lab prompt in Turn 1 before the learner could respond.
+2. **Coarse session boundary**: Without sub-unit tracking in `graph.json`, finishing Unit 1 could not trigger `commit-node`, forcing the AI straight into Unit 2 and stretching sessions into exhausting 30+ minute marathons.
+3. **Template fatigue risk**: Replacing long essays with rigid turn-count scripts ("3-4 turns, 1 step + 1 diagram + 1 question") merely creates short-essay monotony across units of vastly different density and difficulty.
+4. **Shallow lab homework**: Asking the learner to paste deterministic console output back to the AI wastes time on copy-paste busywork instead of stimulating debugging, source inspection, and causal reasoning.
+5. **Under-powered visuals & map**: Static ASCII was insufficient for dynamic hardware/concurrency/MVCC/GC state machines, and `map.html` lacked granular unit visibility for targeted review.
+
+### Adopted v3.0 Architecture
+- **Two-Tier Knowledge Graph (`graph.json` + `map.html`)**: Split all 34 core nodes by true conceptual density (2-5 units per node, **111 granular atomic units** total—e.g. `C3` AQS & Modern Locks = 5 units; `C2/J3/J6/S4/D1/D3/D5/M1/M3` = 4 units; `S5/A2` = 2 units) rather than lazy uniform 3-unit padding, plus per-node `synthesis` checkpoints. Upgraded `map.html` to visualize unit completion pips, unit-level commands, interactive visualizers, IDEA lab paths, and Obsidian note links.
+- **One Atomic Unit Per Session**: Sessions focus strictly on **1 unit (~10-15 min)** and end immediately with `commit-node` (`结算 C1.1`), generating `notes/<NodeId>/<UnitId>-...md` + `-chat.md` via upgraded `scripts/export-chat.ps1`. Multi-unit integration happens separately via `贯通 <NodeId>` (`p8-defense`).
+- **Principle-Driven Pedagogy (Zero Scripted Turn Counts)**: `AGENTS.md` and `start-node` ban both one-shot monologues and fixed turn/word templates. Mentors select the best mode per unit (`surprise`, `visual`, `evolution`, `benchmark`), pause to listen and adapt, and never ask learners to copy-paste predictable terminal outputs.
+- **Uncompromised Interactive Visualizers (`visuals/`)**: When dynamic internals are hard to picture from text alone, mentors build standalone interactive HTML visualizers under `visuals/<node>/` and link them directly in `graph.json`, `map.html`, and Obsidian notes alongside Mermaid diagrams.
+
+
+---
+
+## 5. v3.2 External Cross-Review Synthesis & Precision Fixes (2026-11-28)
+
+### Audited Inputs (`docs/review/claude_review_v3.md` & `codex_review_v3.md` retained)
+1. **Namespace Collision Fixed**: Renamed domain codes from `D1..D6` to `DOM1..DOM6` so storage nodes `D1..D6` remain unambiguous across routing commands and notes.
+2. **Technical Accuracy Fixes**:
+   - `D3.4`: Clarified InnoDB never escalates row locks to table locks; unindexed updates lock scanned records and gaps along the clustered index path (contrasting RR vs RC).
+   - `A4.1`: Clarified `L = λW` yields steady-state *mean* concurrency; pool upper bounds must combine `A4.1` with `A4.2` load-test knee and DB saturation.
+   - `C6.2`: Clarified carrier pinning stalls only when blocking occurs inside `synchronized` monitors exhausting carrier threads, contrasted against JDK 24/25 JEP 491.
+3. **Closed Dangling Cross-References & Practical Gaps (119 Total Units)**:
+   - `D4.4` / `D4.5`: MySQL Binlog replication lag mechanics + PITR / RPO / RTO disaster recovery.
+   - `D5.1`: Designated canonical home for `epoll`; split `D5.4` (eviction) vs `D5.5` (persistence); added `D5.6` (Redis async replication, Sentinel split-brain, Cluster slots).
+   - `J6.3`: Container CPU quotas, CFS throttling spikes, and `ActiveProcessorCount` pitfalls.
+   - `M3.4`: Offset vs DB transaction commit window, poison-pill DLQ, and Kafka 4.x KIP-848; `S3.2` added object-level authorization (IDOR); `A3.3` added legacy JDK 8 multi-module upgrade + regression proof.
+4. **Unit Re-Balancing & Modern Syntax Policy**:
+   - Split overloaded `C1.3` (`C1.3` Reordering/DCL + `C1.4` JMM/HB), `A2.2` (`A2.2` OTel propagation + `A2.3` sampling), and `D6.3` (`D6.3` SingleFlight + `D6.4` multi-level cache/Binlog stale window); folded biased-locking deprecation into `C3.1`.
+   - **Explicit ADR Decision**: Modern Java syntax (`record`, `sealed`, pattern matching, text blocks) is intentionally omitted as standalone nodes and woven naturally into lab demos.
+   - Updated stack baseline (`Spring Boot 3.x / 4.x`, `Kafka 4.x`, `MySQL 8.4 LTS`, `Redis 7 / 8`), added 4 high-value `crossEdges`, and aligned `A5` around end-to-end bottleneck proof + business correctness validation.
