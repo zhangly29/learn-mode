@@ -161,3 +161,22 @@ loading_policy: lazy-load-only (do NOT auto-inject on routine node sessions; rea
 | `INV-04` | Never give spoiler fixes unprompted; obey `Hint 1 -> Hint 2 -> Hint 3` escalation strictly. | `AGENTS.md` |
 | `INV-05` | Keep `PROFILE.md <= 50 lines` via compaction; always run `scripts/sync-map.ps1` after editing `graph.json`. | `commit-node` |
 | `INV-06` | One node per fresh session; route model & reasoning level per stage (`Medium` / `Low` / `High` / `Off`). | `AGENTS.md`, all 3 Skills |
+
+
+---
+
+## 3. v2.0 Recalibration & Superseding Decisions (2026-11-28)
+
+### Field Failure Findings (After 2 Live Dry Runs on `C1`)
+1. **Cold-start ambush quiz**: `start-node` Step 2 forced 2 hard boundary questions before any teaching even though `PROFILE.md` recorded `L1` (no concurrency/JVM depth yet).
+2. **Unreadable code-golfed labs**: Enforcing a literal `30-60 lines single-file` limit caused the agent to merge multiple experiments (`visibility` + `falseSharing`) into one compressed class with zero comments, zero blank lines, and multi-statement single lines (observed in leftover `C1Lab.class`), plus Windows GBK string literal issues.
+3. **Robotic slogan dumps without pedagogy or story**: `<= 5 lines` / `<= 120 chars` caps suppressed genuine technical background, necessity, and step-by-step teaching flow, turning the mentor into a cold definition machine.
+4. **IDE mismatch**: The learner writes, debugs, and runs code inside **IntelliJ IDEA**, not raw `javac` CLI invocations.
+
+### Adopted v2.0 Superseding Rules (Applied to `AGENTS.md`, `PROFILE.md`, `README.md`, `labs/README.md`, and all 3 Skills)
+- **Human Mentor Persona**: Replace "adversary examiner" tone and arbitrary word/line caps with a warm, logical senior-architect teacher who explains **full historical background, necessity, causality, and trade-offs** (still rejecting cheesy analogies and encyclopedia API dumps).
+- **No Cold Ambush Quizzes**: Start nodes with a clear **micro-unit roadmap** anchored in familiar JDK 8 patterns and proceed straight into Unit 1.
+- **Micro-Unit Spiral + Synthesis (`Approach 1 + 2` Hybrid)**: Split nodes into 2-4 atomic units. Complete **each unit one at a time** (full causal story -> learner confirms/questions -> standalone IDEA-friendly Demo with 1-3 surgical lines / breakpoint observation). Follow with **intra-node synthesis** after all units, and **cross-node synthesis** across related nodes/domains.
+- **IDEA-First Lab Standard**: Drop the 30-60 line cap. Require **one unit per standalone runnable class** under standard Maven `labs/src/main/java/com/learn/<node>/`, clean formatting, blank lines, rich Chinese comments (intent + debugger breakpoint hints), UTF-8 safety, and **always-green `mvn compile` across the whole module**.
+- **Calibrated Whiteboard Defense**: Keep `p8-defense` rigor and one-line essence, reframed as a collaborative whiteboard synthesis calibrated strictly to `L1~L4` level.
+- **Explicit Gemini Routing & Context Hygiene**: Locked concrete Gemini model tiers (`Gemini 4 Hydrogen / Carbon / Neon / Flash`) and thinking levels into `AGENTS.md` with a strict ban on downgrading teaching/lab subagents to `flash`/`flash_lite`; removed superseded `docs/references/arcs/` (already absorbed into `graph.json`) while retaining `design-decisions-qa.*.md` as lazy-only ADR records excluded from routine sessions.
